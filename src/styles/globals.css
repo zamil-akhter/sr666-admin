@@ -206,3 +206,115 @@ code,
 ::view-transition-new(root) {
   z-index: 9999;
 }
+
+/* Progressive below-the-fold rendering & route suspense skeletons */
+.defer-placeholder {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.defer-skeleton-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.defer-skeleton-line,
+.defer-skeleton-block {
+  border-radius: var(--radius-sm);
+  background: var(--neutral-soft);
+  animation: defer-pulse 1.35s ease-in-out infinite;
+}
+
+.defer-skeleton-line--title {
+  width: 34%;
+  height: 16px;
+}
+
+.defer-skeleton-line--sub {
+  width: 52%;
+  height: 11px;
+}
+
+.defer-skeleton-block {
+  flex: 1;
+  min-height: 92px;
+  border-radius: var(--radius-md);
+}
+
+.defer-reveal {
+  animation: defer-fade-in 0.22s ease-out;
+}
+
+.route-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.route-fallback-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.route-fallback-tile {
+  height: 96px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  animation: defer-pulse 1.35s ease-in-out infinite;
+}
+
+.content-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 420px;
+}
+
+.ud-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 480px;
+}
+
+@keyframes defer-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes defer-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 960px) {
+  .route-fallback-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .defer-skeleton-line,
+  .defer-skeleton-block,
+  .route-fallback-tile,
+  .defer-reveal {
+    animation: none;
+  }
+}

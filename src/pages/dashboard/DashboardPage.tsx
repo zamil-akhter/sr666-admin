@@ -12,6 +12,7 @@ import {
 } from 'recharts'
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, MessageSquareHeart, TrendingUp, Users } from 'lucide-react'
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
+import { DeferredSection } from '@/components/ui/DeferredSection'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusBadge } from '@/components/ui/Badge'
 import { UserLink } from '@/components/ui/UserLink'
@@ -161,6 +162,7 @@ export function DashboardPage() {
         </section>
       </div>
 
+      <DeferredSection minHeight={320} rootMargin="240px 0px">
       <div className="grid-2">
         <section className="card">
           <div className="card-header">
@@ -272,7 +274,7 @@ export function DashboardPage() {
                   <tr key={g.id}>
                     <td>
                       <div className="row-flex">
-                        <img src={g.thumbnailUrl} alt={g.title} className="thumb" />
+                        <img src={g.thumbnailUrl} alt={g.title} className="thumb" loading="lazy" decoding="async" />
                         <div>
                           <div className="cell-primary">{g.title}</div>
                           <div className="cell-secondary mono">{g.gameCode}</div>
@@ -289,6 +291,7 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
+      </DeferredSection>
     </div>
   )
 }
