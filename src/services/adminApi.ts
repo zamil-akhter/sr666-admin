@@ -238,11 +238,15 @@ export function getUserAnalyticsActivityApi(range: AnalyticsRange): Promise<User
 
 export interface AdminUserSessionSummary {
   id: string
+  deviceId?: string
+  clientName?: string
+  clientVersion?: string
   deviceType: string
   deviceBrand?: string
   deviceModel?: string
   browserName?: string
   browserVersion?: string
+  browserEngine?: string
   operatingSystem?: string
   osVersion?: string
   userAgent?: string
@@ -255,6 +259,7 @@ export interface AdminUserSessionSummary {
   countryCode?: string
   state?: string
   city?: string
+  region?: string
   latitude?: number
   longitude?: number
   loginAt: string

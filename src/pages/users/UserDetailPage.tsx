@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Copy,
   Eye,
   FileCode2,
@@ -11,12 +12,14 @@ import {
   Lock,
   Mail,
   MessageSquareHeart,
+  Monitor,
   Paperclip,
   Phone,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
+  Tablet,
   Wallet,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -583,50 +586,169 @@ export function UserDetailPage() {
               <Badge tone="accent">{counts.activeSessions} active / {counts.totalSessions} total</Badge>
             </div>
             <p className="text-muted" style={{ fontSize: 13 }}>
-              Active sessions are pinned above inactive/revoked sessions.
+              Active sessions are pinned above inactive/revoked sessions with full lifecycle, network, and device fingerprint details.
             </p>
-              {sessions.length === 0 ? (
-                <div className="empty-state">
-                  <Smartphone size={28} />
-                  <div className="empty-state-title">No sessions recorded yet</div>
-                </div>
-              ) : (
-                sessions.map((s) => (
+            {sessions.length === 0 ? (
+              <div className="empty-state">
+                <Smartphone size={28} />
+                <div className="empty-state-title">No sessions recorded yet</div>
+              </div>
+            ) : (
+              sessions.map((s) => {
+                const DeviceIcon = s.deviceType === 'DESKTOP' ? Monitor : s.deviceType === 'TABLET' ? Tablet : Smartphone
+                const locationText = [s.city, s.state, s.region, s.country].filter(Boolean).join(', ')
+                const coordsText = s.latitude != null && s.longitude != null ? `${s.latitude}, ${s.longitude}` : ''
+                const browserLabel = [s.browserName || 'Unknown Browser', s.browserVersion].filter(Boolean).join(' ')
+                const osLabel = [s.operatingSystem || 'Unknown OS', s.osVersion].filter(Boolean).join(' ')
+                const hardwareLabel = [s.deviceBrand, s.deviceModel].filter(Boolean).join(' ')
+                const clientLabel = [s.clientName, s.clientVersion ? `v${s.clientVersion}` : ''].filter(Boolean).join(' ')
+
+                return (
                   <div key={s.id} className={`ud-session-card ${s.isActive ? 'ud-session-card--active' : ''}`}>
-                    <div className="row-between" style={{ flexWrap: 'wrap' }}>
-                      <div className="row-flex" style={{ flexWrap: 'wrap' }}>
-                        <Smartphone size={16} />
-                        <strong>
-                          {s.browserName || 'Browser'} {s.browserVersion || ''} · {s.operatingSystem || 'Unknown OS'} {s.osVersion || ''}
-                        </strong>
-                        <Badge tone="neutral">{s.deviceType}</Badge>
-                        {(s.deviceBrand || s.deviceModel) && <Badge tone="info">{[s.deviceBrand, s.deviceModel].filter(Boolean).join(' ')}</Badge>}
+                    <div className="ud-session-head">
+                      <div className="row-flex" style={{ alignItems: 'flex-start', gap: 12 }}>
+                        <div className="ud-session-icon">
+                          <DeviceIcon size={19} />
+                        </div>
+                        <div className="stack-sm" style={{ gap: 6 }}>
+                          <div className="ud-session-title">
+                            {browserLabel} · {osLabel}
+                          </div>
+                          <div className="row-flex" style={{ flexWrap: 'wrap', gap: 6 }}>
+                            <Badge tone="neutral">{s.deviceType}</Badge>
+                            {hardwareLabel && <Badge tone="info">{hardwareLabel}</Badge>}
+                            {clientLabel && <Badge tone="accent">{clientLabel}</Badge>}
+                            {s.countryCode && <Badge tone="neutral">{s.countryCode}</Badge>}
+                          </div>
+                        </div>
                       </div>
-                      <StatusBadge status={s.isActive ? 'ACTIVE' : 'CANCELLED'} label={s.isActive ? 'Active' : 'Inactive / Revoked'} />
+                      <div className="stack-sm" style={{ alignItems: 'flex-end', gap: 6 }}>
+                        <StatusBadge status={s.isActive ? 'ACTIVE' : 'CANCELLED'} label={s.isActive ? 'Active' : 'Inactive / Revoked'} />
+                        <button type="button" className="ud-session-copy-btn mono" onClick={() => copyText(s.id, 'Session ID')}>
+                          ID: {s.id.slice(-8)} <Copy size={11} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="row-flex text-secondary" style={{ fontSize: 12.5, flexWrap: 'wrap', gap: 14 }}>
-                      <span>
-                        <Globe2 size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-                        {s.ipAddress || 'Unknown IP'}
-                        {s.city || s.country ? ` · ${[s.city, s.state, s.country].filter(Boolean).join(', ')}` : ''}
-                        {s.latitude != null && s.longitude != null ? ` (${s.latitude}, ${s.longitude})` : ''}
-                      </span>
-                      {s.screenResolution && <span>Screen: {s.screenResolution}</span>}
-                      {s.timezone && <span>TZ: {s.timezone}</span>}
-                      {s.language && <span>Lang: {s.language}</span>}
-                      {s.connectionType && <span>Net: {s.connectionType}</span>}
+
+                    <div className="ud-session-panels">
+                      {/* Panel 1: Timeline & Lifecycle */}
+                      <div className="ud-session-panel">
+                        <div className="ud-session-panel-title">
+                          <Clock size={12} /> Timeline & Lifecycle
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Login At</span>
+                          <span className="ud-session-v">{formatDateTime(s.loginAt)}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Last Active</span>
+                          <span className="ud-session-v">{formatDateTime(s.lastActiveAt)}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Expires At</span>
+                          <span className="ud-session-v">{formatDateTime(s.expiresAt)}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Revoked At</span>
+                          <span className={`ud-session-v ${s.revokedAt ? 'text-danger' : ''}`}>
+                            {s.revokedAt ? formatDateTime(s.revokedAt) : '—'}
+                          </span>
+                        </div>
+                        {s.revokeReason && (
+                          <div className="ud-session-kv">
+                            <span className="ud-session-k">Reason</span>
+                            <span className="ud-session-v text-danger">{s.revokeReason}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Panel 2: Network & Location */}
+                      <div className="ud-session-panel">
+                        <div className="ud-session-panel-title">
+                          <Globe2 size={12} /> Network & Location
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">IP Address</span>
+                          <span className="ud-session-v mono">
+                            {s.ipAddress ? (
+                              <button type="button" className="ud-session-copy-btn mono" onClick={() => copyText(s.ipAddress!, 'IP Address')}>
+                                {s.ipAddress} <Copy size={11} />
+                              </button>
+                            ) : (
+                              '—'
+                            )}
+                          </span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Location</span>
+                          <span className="ud-session-v">{locationText || 'Unknown'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Coordinates</span>
+                          <span className="ud-session-v mono">{coordsText || '—'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Connection</span>
+                          <span className="ud-session-v">{s.connectionType || '—'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Timezone</span>
+                          <span className="ud-session-v">{s.timezone || '—'}</span>
+                        </div>
+                      </div>
+
+                      {/* Panel 3: Device & Browser Fingerprint */}
+                      <div className="ud-session-panel">
+                        <div className="ud-session-panel-title">
+                          <DeviceIcon size={12} /> Device & Browser
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Brand / Model</span>
+                          <span className="ud-session-v">{hardwareLabel || 'Unknown'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Browser Engine</span>
+                          <span className="ud-session-v">{s.browserEngine || '—'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Screen</span>
+                          <span className="ud-session-v mono">{s.screenResolution || '—'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Language</span>
+                          <span className="ud-session-v">{s.language || '—'}</span>
+                        </div>
+                        <div className="ud-session-kv">
+                          <span className="ud-session-k">Device ID</span>
+                          <span className="ud-session-v mono">
+                            {s.deviceId ? (
+                              <button type="button" className="ud-session-copy-btn mono" onClick={() => copyText(s.deviceId!, 'Device ID')}>
+                                {s.deviceId.slice(0, 12)}… <Copy size={11} />
+                              </button>
+                            ) : (
+                              '—'
+                            )}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="row-flex cell-secondary" style={{ flexWrap: 'wrap', gap: 14 }}>
-                      <span>Login: {formatDateTime(s.loginAt)}</span>
-                      <span>Last active: {formatDateTime(s.lastActiveAt)}</span>
-                      <span>Expires: {formatDateTime(s.expiresAt)}</span>
-                      {s.revokedAt && <span className="text-danger">Revoked: {formatDateTime(s.revokedAt)}{s.revokeReason ? ` (${s.revokeReason})` : ''}</span>}
-                    </div>
-                    {s.userAgent && <div className="cell-secondary mono" style={{ wordBreak: 'break-all' }}>{s.userAgent}</div>}
+
+                    {s.userAgent && (
+                      <div className="ud-ua-box">
+                        <span>
+                          <strong style={{ color: 'var(--text-muted)', marginRight: 6 }}>UA:</strong>
+                          {s.userAgent}
+                        </span>
+                        <button type="button" className="ud-session-copy-btn" title="Copy User-Agent" onClick={() => copyText(s.userAgent!, 'User-Agent')}>
+                          <Copy size={13} />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))
-              )}
-            </div>
+                )
+              })
+            )}
+          </div>
 
           <div className="ud-section-divider" />
 
