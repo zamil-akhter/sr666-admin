@@ -1,6 +1,6 @@
 import { ENV } from '@/config/env'
 import { apiRequest } from '@/lib/apiClient'
-import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, MessageCenterType, RegisterAs, Role } from '@/types/enums'
+import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, MessageCenterType, RegisterAs, Role, SupportPlatform } from '@/types/enums'
 import type { AdminUser, PaginatedResult } from '@/types/models'
 
 export interface AdminLoginPayload {
@@ -630,6 +630,105 @@ export function toggleAdminMessageStatusApi(id: string, isActive: boolean): Prom
 
 export function deleteAdminMessageApi(id: string): Promise<{ id: string }> {
   return apiRequest<{ id: string }>(`/admin/messages/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}
+
+export interface AdminSupportChannelItem {
+  id: string
+  platform: SupportPlatform
+  nickname: string
+  handle: string
+  url: string
+  isOnline: boolean
+  isActive: boolean
+  sortOrder: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GetAdminSupportChannelsParams {
+  platform?: SupportPlatform | ''
+  isOnline?: boolean
+  isActive?: boolean
+  search?: string
+}
+
+export interface CreateSupportChannelPayload {
+  platform: SupportPlatform
+  nickname: string
+  handle: string
+  url: string
+  isOnline?: boolean
+  isActive?: boolean
+  sortOrder?: number
+}
+
+export interface UpdateSupportChannelPayload {
+  platform?: SupportPlatform
+  nickname?: string
+  handle?: string
+  url?: string
+  isOnline?: boolean
+  isActive?: boolean
+  sortOrder?: number
+}
+
+export function getAdminSupportChannelsApi(params: GetAdminSupportChannelsParams = {}): Promise<{ items: AdminSupportChannelItem[] }> {
+  return apiRequest<{ items: AdminSupportChannelItem[] }>('/admin/support-channels', {
+    method: 'GET',
+    query: {
+      platform: params.platform || undefined,
+      isOnline: params.isOnline !== undefined ? String(params.isOnline) : undefined,
+      isActive: params.isActive !== undefined ? String(params.isActive) : undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function getAdminSupportChannelByIdApi(id: string): Promise<AdminSupportChannelItem> {
+  return apiRequest<AdminSupportChannelItem>(`/admin/support-channels/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}
+
+export function createAdminSupportChannelApi(payload: CreateSupportChannelPayload): Promise<AdminSupportChannelItem> {
+  return apiRequest<AdminSupportChannelItem>('/admin/support-channels', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateAdminSupportChannelApi(id: string, payload: UpdateSupportChannelPayload): Promise<AdminSupportChannelItem> {
+  return apiRequest<AdminSupportChannelItem>(`/admin/support-channels/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  })
+}
+
+export function toggleAdminSupportOnlineApi(id: string, isOnline: boolean): Promise<AdminSupportChannelItem> {
+  return apiRequest<AdminSupportChannelItem>(`/admin/support-channels/${encodeURIComponent(id)}/online`, {
+    method: 'PATCH',
+    body: { isOnline },
+  })
+}
+
+export function toggleAdminSupportStatusApi(id: string, isActive: boolean): Promise<AdminSupportChannelItem> {
+  return apiRequest<AdminSupportChannelItem>(`/admin/support-channels/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { isActive },
+  })
+}
+
+export function reorderAdminSupportChannelsApi(orderedIds: string[]): Promise<{ items: AdminSupportChannelItem[] }> {
+  return apiRequest<{ items: AdminSupportChannelItem[] }>('/admin/support-channels/reorder', {
+    method: 'PATCH',
+    body: { orderedIds },
+  })
+}
+
+export function deleteAdminSupportChannelApi(id: string): Promise<{ id: string }> {
+  return apiRequest<{ id: string }>(`/admin/support-channels/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 }

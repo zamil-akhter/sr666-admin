@@ -83,7 +83,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
       { label: 'Banners', path: ROUTES.BANNERS, icon: 'Image' },
       { label: 'Messages Center', path: ROUTES.MESSAGES, icon: 'Megaphone', live: true },
       { label: 'FAQs', path: ROUTES.FAQS, icon: 'CircleHelp' },
-      { label: 'Support Channels', path: ROUTES.SUPPORT_CHANNELS, icon: 'Headset' },
+      { label: 'Support Channels', path: ROUTES.SUPPORT_CHANNELS, icon: 'Headset', live: true },
       { label: 'Find Us URLs', path: ROUTES.FIND_US, icon: 'Globe', live: true },
       { label: 'Security Questions', path: ROUTES.SECURITY_QUESTIONS, icon: 'ShieldQuestion' },
     ],
