@@ -816,3 +816,78 @@ export function deleteAdminFaqApi(id: string): Promise<{ id: string }> {
     method: 'DELETE',
   })
 }
+
+export interface AdminSecurityQuestionItem {
+  id: string
+  question: string
+  sortOrder: number
+  isActive: boolean
+  usageCount: number
+  canDelete: boolean
+  isImmutable: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GetAdminSecurityQuestionsParams {
+  isActive?: boolean
+  search?: string
+}
+
+export interface CreateSecurityQuestionPayload {
+  question: string
+  sortOrder?: number
+  isActive?: boolean
+}
+
+export function getAdminSecurityQuestionsApi(
+  params: GetAdminSecurityQuestionsParams = {},
+): Promise<{ items: AdminSecurityQuestionItem[] }> {
+  return apiRequest<{ items: AdminSecurityQuestionItem[] }>('/admin/security-questions', {
+    method: 'GET',
+    query: {
+      isActive: params.isActive !== undefined ? String(params.isActive) : undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function getAdminSecurityQuestionByIdApi(id: string): Promise<AdminSecurityQuestionItem> {
+  return apiRequest<AdminSecurityQuestionItem>(`/admin/security-questions/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}
+
+export function createAdminSecurityQuestionApi(
+  payload: CreateSecurityQuestionPayload,
+): Promise<AdminSecurityQuestionItem> {
+  return apiRequest<AdminSecurityQuestionItem>('/admin/security-questions', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function toggleAdminSecurityQuestionStatusApi(
+  id: string,
+  isActive: boolean,
+): Promise<AdminSecurityQuestionItem> {
+  return apiRequest<AdminSecurityQuestionItem>(`/admin/security-questions/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { isActive },
+  })
+}
+
+export function reorderAdminSecurityQuestionsApi(
+  orderedIds: string[],
+): Promise<{ items: AdminSecurityQuestionItem[] }> {
+  return apiRequest<{ items: AdminSecurityQuestionItem[] }>('/admin/security-questions/reorder', {
+    method: 'PATCH',
+    body: { orderedIds },
+  })
+}
+
+export function deleteAdminSecurityQuestionApi(id: string): Promise<{ id: string }> {
+  return apiRequest<{ id: string }>(`/admin/security-questions/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}
