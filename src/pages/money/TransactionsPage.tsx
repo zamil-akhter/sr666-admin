@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { exportToCsv, formatCurrency, formatDateTime } from '@/lib/format'
 import { TransactionType } from '@/types/enums'
@@ -24,7 +25,7 @@ export function TransactionsPage() {
 
   const columns: TableColumn<TransactionItem>[] = [
     { key: 'ref', header: 'Reference', render: (t) => <span className="mono cell-primary">{t.referenceId}</span> },
-    { key: 'user', header: 'User', render: (t) => t.userLabel },
+    { key: 'user', header: 'User', render: (t) => <UserLink userId={t.userId} label={t.userLabel} /> },
     { key: 'type', header: 'Type', render: (t) => <Badge tone="neutral">{t.type}</Badge> },
     { key: 'dir', header: 'Direction', render: (t) => <StatusBadge status={t.direction} /> },
     {

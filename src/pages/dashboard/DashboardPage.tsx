@@ -13,6 +13,7 @@ import {
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, MessageSquareHeart, TrendingUp, Users } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusBadge } from '@/components/ui/Badge'
+import { UserLink } from '@/components/ui/UserLink'
 import { ROUTES } from '@/config/navigation'
 import { useTheme } from '@/context/ThemeContext'
 import { useAdminData } from '@/context/AdminDataContext'
@@ -175,7 +176,7 @@ export function DashboardPage() {
                   <tr key={d.id}>
                     <td className="cell-primary">Deposit</td>
                     <td>
-                      <div className="cell-primary">{d.userLabel}</div>
+                      <UserLink userId={d.userId} label={d.userLabel} />
                       <div className="cell-secondary">{d.orderNo}</div>
                     </td>
                     <td>{formatCurrency(d.amount)}</td>
@@ -193,7 +194,7 @@ export function DashboardPage() {
                   <tr key={w.id}>
                     <td className="cell-primary">Withdrawal</td>
                     <td>
-                      <div className="cell-primary">{w.userLabel}</div>
+                      <UserLink userId={w.userId} label={w.userLabel} />
                       <div className="cell-secondary">{w.orderNo}</div>
                     </td>
                     <td>{formatCurrency(w.netAmount)}</td>
@@ -211,7 +212,7 @@ export function DashboardPage() {
                   <tr key={f.id}>
                     <td className="cell-primary">Feedback</td>
                     <td>
-                      <div className="cell-primary">{f.userLabel}</div>
+                      <UserLink userId={f.userId} label={f.userLabel} />
                       <div className="cell-secondary">{formatDateTime(f.createdAt)}</div>
                     </td>
                     <td>—</td>

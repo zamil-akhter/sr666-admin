@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Switch, Tabs } from '@/components/ui/Controls'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatDateShort } from '@/lib/format'
 import type { BankAccountItem } from '@/types/models'
@@ -23,7 +24,9 @@ export function BankAccountsPage() {
       render: (b) => (
         <div>
           <div className="cell-primary">{b.accountTitle}</div>
-          <div className="cell-secondary">{b.userLabel}</div>
+          <div className="cell-secondary">
+            <UserLink userId={b.userId} label={b.userLabel} subtle />
+          </div>
         </div>
       ),
     },

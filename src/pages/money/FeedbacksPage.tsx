@@ -7,6 +7,7 @@ import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
 import { Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateTime, shortId } from '@/lib/format'
 import { getAdminFeedbackByIdApi, getAdminFeedbacksApi, resolveAdminAssetUrl, reviewAdminFeedbackApi, type AdminFeedbackItem, type AdminFeedbackUserSummary } from '@/services/adminApi'
@@ -157,7 +158,7 @@ export function FeedbacksPage() {
       render: (f) => (
         <div style={{ maxWidth: 420 }}>
           <div className="row-flex">
-            <span className="cell-primary">{formatSummaryUser(f.user, f.userId)}</span>
+            <UserLink userId={f.userId} label={formatSummaryUser(f.user, f.userId)} />
             <Badge tone="neutral">{f.type.replace(/_/g, ' ')}</Badge>
           </div>
           <div className="cell-secondary truncate">{f.content}</div>
@@ -375,7 +376,9 @@ export function FeedbacksPage() {
             <div className="info-grid">
               <div className="info-item">
                 <div className="info-label">Submitted By</div>
-                <div className="info-value">{formatSummaryUser(reviewTarget.user, reviewTarget.userId)}</div>
+                <div className="info-value">
+                  <UserLink userId={reviewTarget.userId} label={formatSummaryUser(reviewTarget.user, reviewTarget.userId)} />
+                </div>
               </div>
               <div className="info-item">
                 <div className="info-label">Submitted At</div>

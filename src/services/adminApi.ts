@@ -235,3 +235,84 @@ export function getUserAnalyticsActivityApi(range: AnalyticsRange): Promise<User
     query: { range },
   })
 }
+
+export interface AdminUserSessionSummary {
+  id: string
+  deviceType: string
+  deviceBrand?: string
+  deviceModel?: string
+  browserName?: string
+  browserVersion?: string
+  operatingSystem?: string
+  osVersion?: string
+  ipAddress?: string
+  country?: string
+  countryCode?: string
+  state?: string
+  city?: string
+  loginAt: string
+  lastActiveAt: string
+  expiresAt: string
+  revokedAt?: string
+  revokeReason?: string
+  isActive: boolean
+}
+
+export interface AdminUserSecuritySummary {
+  isWithdrawalPasswordSet: boolean
+  totpEnabled: boolean
+  hasSecurityQuestion: boolean
+  failedLoginAttempts: number
+  lockedUntil?: string | null
+  passwordChangedAt?: string
+  withdrawalPasswordChangedAt?: string
+  googleLinked: boolean
+  notOnlyWalletLinked: boolean
+}
+
+export interface AdminUserWalletSummary {
+  currency: string
+  availableBalance: string
+  bonusBalance: string
+  lockedBalance: string
+  wageringRequired: string
+  wageringCompleted: string
+  totalDeposited: string
+  totalWithdrawn: string
+  totalBonusClaimed: string
+}
+
+export interface AdminUserRecentFeedback {
+  id: string
+  type: string
+  content: string
+  status: FeedbackStatus
+  rewardAmount: string
+  isRewardClaimed: boolean
+  createdAt?: string
+}
+
+export interface AdminUserDetailData {
+  user: AdminUser
+  sessions: AdminUserSessionSummary[]
+  security: AdminUserSecuritySummary
+  wallet: AdminUserWalletSummary
+  recentFeedbacks: AdminUserRecentFeedback[]
+  counts: {
+    totalSessions: number
+    activeSessions: number
+    totalFeedbacks: number
+    pendingFeedbacks: number
+    depositsCount: number
+    withdrawalsCount: number
+    bankAccountsCount: number
+    referralsCount: number
+    gameBetsCount: number
+  }
+}
+
+export function getAdminUserDetailApi(id: string): Promise<AdminUserDetailData> {
+  return apiRequest<AdminUserDetailData>(`/admin/users/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}

@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { exportToCsv, formatCurrency, formatDateTime } from '@/lib/format'
 import { GameBetStatus } from '@/types/enums'
@@ -24,7 +25,7 @@ export function GameBetsPage() {
 
   const columns: TableColumn<GameBetItem>[] = [
     { key: 'round', header: 'Round ID', render: (b) => <span className="mono cell-primary">{b.roundId}</span> },
-    { key: 'user', header: 'User', render: (b) => b.userLabel },
+    { key: 'user', header: 'User', render: (b) => <UserLink userId={b.userId} label={b.userLabel} /> },
     { key: 'game', header: 'Game', render: (b) => b.gameTitle },
     { key: 'bet', header: 'Bet / Valid', render: (b) => `${formatCurrency(b.betAmount)} / ${formatCurrency(b.validBetAmount)}` },
     { key: 'win', header: 'Win', render: (b) => formatCurrency(b.winAmount) },

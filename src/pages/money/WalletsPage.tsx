@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import { TransactionDirection } from '@/types/enums'
@@ -36,7 +37,7 @@ export function WalletsPage() {
   }
 
   const columns: TableColumn<WalletItem>[] = [
-    { key: 'user', header: 'User', render: (w) => <span className="cell-primary">{w.userLabel}</span> },
+    { key: 'user', header: 'User', render: (w) => <UserLink userId={w.userId} label={w.userLabel} /> },
     { key: 'currency', header: 'Currency', render: (w) => <Badge tone="neutral">{w.currency}</Badge> },
     { key: 'available', header: 'Available', render: (w) => <strong className="text-success">{formatCurrency(w.availableBalance, w.currency)}</strong> },
     { key: 'bonus', header: 'Bonus / Locked', render: (w) => `${formatCurrency(w.bonusBalance, w.currency)} / ${formatCurrency(w.lockedBalance, w.currency)}` },

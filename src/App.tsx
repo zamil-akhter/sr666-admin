@@ -29,6 +29,7 @@ import { WithdrawalsPage } from '@/pages/money/WithdrawalsPage'
 import { AuditLogsPage } from '@/pages/system/AuditLogsPage'
 import { OtpLogsPage } from '@/pages/system/OtpLogsPage'
 import { UserAnalyticsPage } from '@/pages/users/UserAnalyticsPage'
+import { UserDetailPage } from '@/pages/users/UserDetailPage'
 import { UsersPage } from '@/pages/users/UsersPage'
 
 function ProtectedLayout() {
@@ -59,6 +60,7 @@ function AppRoutes() {
           <Route index element={<Navigate to={ROUTES.DASHBOARD} replace />} />
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
           <Route path={ROUTES.USERS} element={<UsersPage />} />
+          <Route path={`${ROUTES.USERS}/:id`} element={<UserDetailPage />} />
           <Route path={ROUTES.USER_ANALYTICS} element={<UserAnalyticsPage />} />
 
           {/* Money & Reviews */}

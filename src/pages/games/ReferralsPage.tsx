@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateShort } from '@/lib/format'
 import type { ReferralItem } from '@/types/models'
@@ -9,8 +10,8 @@ export function ReferralsPage() {
   const { referrals } = useAdminData()
 
   const columns: TableColumn<ReferralItem>[] = [
-    { key: 'inviter', header: 'Inviter', render: (r) => <span className="cell-primary">{r.inviterLabel}</span> },
-    { key: 'invitee', header: 'Invitee', render: (r) => r.inviteeLabel },
+    { key: 'inviter', header: 'Inviter', render: (r) => <UserLink userId={r.inviterId} label={r.inviterLabel} /> },
+    { key: 'invitee', header: 'Invitee', render: (r) => <UserLink userId={r.inviteeId} label={r.inviteeLabel} subtle /> },
     { key: 'code', header: 'Invite Code', render: (r) => <span className="mono">{r.inviteCodeUsed}</span> },
     { key: 'tier', header: 'Tier', render: (r) => <Badge tone="info">Tier {r.tierLevel}</Badge> },
     { key: 'deposit', header: 'Subordinate Deposit', render: (r) => formatCurrency(r.totalSubordinateDeposit) },

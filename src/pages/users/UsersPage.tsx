@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Copy, LockOpen, RefreshCw, Search, ShieldAlert, Smartphone, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, Copy, ExternalLink, LockOpen, RefreshCw, Search, ShieldAlert, Smartphone, Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Tabs } from '@/components/ui/Controls'
@@ -7,6 +8,8 @@ import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { Drawer } from '@/components/ui/Drawer'
 import { ConfirmModal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
+import { ROUTES } from '@/config/navigation'
 import { useAdminData } from '@/context/AdminDataContext'
 import { getMockSecurityStatus, MOCK_USER_SESSIONS_TEMPLATE } from '@/data/mockStore'
 import { formatDateTime, formatUserLabel, shortId } from '@/lib/format'
@@ -125,7 +128,7 @@ export function UsersPage() {
       header: 'User',
       render: (u) => (
         <div>
-          <div className="cell-primary">{formatUserLabel(u)}</div>
+          <UserLink userId={u.id} label={formatUserLabel(u)} />
           <div className="row-flex cell-secondary">
             <span className="mono">{shortId(u.id)}</span>
             <button
@@ -184,16 +187,25 @@ export function UsersPage() {
       header: '',
       align: 'right',
       render: (u) => (
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={(e) => {
-            e.stopPropagation()
-            openUser(u)
-          }}
-        >
-          Manage
-        </button>
+        <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
+          <Link
+            to={`${ROUTES.USERS}/${encodeURIComponent(u.id)}`}
+            className="btn btn-primary btn-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Profile
+          </Link>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={(e) => {
+              e.stopPropagation()
+              openUser(u)
+            }}
+          >
+            Manage
+          </button>
+        </div>
       ),
     },
   ]
@@ -368,6 +380,9 @@ export function UsersPage() {
                 </div>
 
                 <div className="row-flex" style={{ flexWrap: 'wrap' }}>
+                  <Link to={`${ROUTES.USERS}/${encodeURIComponent(selectedUser.id)}`} className="btn btn-primary">
+                    <ExternalLink size={15} /> Open Full Profile
+                  </Link>
                   <button type="button" className="btn btn-secondary" onClick={() => setConfirmRole(true)}>
                     Switch role to {selectedUser.role === Role.ADMIN ? 'USER' : 'ADMIN'}
                   </button>

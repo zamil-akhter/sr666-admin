@@ -6,6 +6,7 @@ import { Tabs } from '@/components/ui/Controls'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { ConfirmModal, Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import { WithdrawalStatus } from '@/types/enums'
@@ -53,7 +54,7 @@ export function WithdrawalsPage() {
       header: 'Order / User',
       render: (w) => (
         <div>
-          <div className="cell-primary">{w.userLabel}</div>
+          <UserLink userId={w.userId} label={w.userLabel} />
           <div className="cell-secondary mono">{w.orderNo}</div>
         </div>
       ),

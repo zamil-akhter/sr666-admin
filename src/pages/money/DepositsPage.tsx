@@ -7,6 +7,7 @@ import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
 import { ConfirmModal, Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import { DepositStatus } from '@/types/enums'
@@ -56,7 +57,7 @@ export function DepositsPage() {
       header: 'Order / User',
       render: (d) => (
         <div>
-          <div className="cell-primary">{d.userLabel}</div>
+          <UserLink userId={d.userId} label={d.userLabel} />
           <div className="cell-secondary mono">{d.orderNo}</div>
         </div>
       ),

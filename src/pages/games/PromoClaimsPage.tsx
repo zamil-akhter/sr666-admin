@@ -4,6 +4,7 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { Tabs } from '@/components/ui/Controls'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
 import { formatCurrency, formatDateTime } from '@/lib/format'
 import { PromoClaimStatus } from '@/types/enums'
@@ -18,7 +19,7 @@ export function PromoClaimsPage() {
   const filtered = tab === 'ALL' ? promoClaims : promoClaims.filter((c) => c.status === tab)
 
   const columns: TableColumn<PromoClaimItem>[] = [
-    { key: 'user', header: 'User', render: (c) => <span className="cell-primary">{c.userLabel}</span> },
+    { key: 'user', header: 'User', render: (c) => <UserLink userId={c.userId} label={c.userLabel} /> },
     { key: 'promo', header: 'Promotion', render: (c) => c.promotionTitle },
     { key: 'amount', header: 'Amount', render: (c) => <strong>{formatCurrency(c.amount)}</strong> },
     { key: 'status', header: 'Status', render: (c) => <StatusBadge status={c.status} /> },
