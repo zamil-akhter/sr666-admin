@@ -12,7 +12,7 @@ import { UserLink } from '@/components/ui/UserLink'
 import { ROUTES } from '@/config/navigation'
 import { useAdminData } from '@/context/AdminDataContext'
 import { getMockSecurityStatus, MOCK_USER_SESSIONS_TEMPLATE } from '@/data/mockStore'
-import { formatDateTime, formatUserLabel, shortId } from '@/lib/format'
+import { copyToClipboard, formatDateTime, formatPhone, formatUserLabel, shortId } from '@/lib/format'
 import { getAdminUsersApi } from '@/services/adminApi'
 import { RegisterAs, Role } from '@/types/enums'
 import type { AdminUser, UserSecurityStatus, UserSessionItem } from '@/types/models'
@@ -118,8 +118,10 @@ export function UsersPage() {
   }
 
   const copyText = (value: string, label: string) => {
-    void navigator.clipboard.writeText(value)
-    toast.success(`${label} copied`)
+    void copyToClipboard(value).then((ok) => {
+      if (ok) toast.success(`${label} copied`)
+      else toast.error(`Could not copy ${label}`)
+    })
   }
 
   const columns: TableColumn<AdminUser>[] = [
@@ -152,7 +154,7 @@ export function UsersPage() {
       header: 'Phone / Account ID',
       render: (u) => (
         <div>
-          <div className="cell-primary">{u.accountId || (u.phoneNumber ? `${u.countryCode ?? ''}${u.phoneNumber}` : '—')}</div>
+          <div className="cell-primary">{u.accountId || formatPhone(u.countryCode, u.phoneNumber)}</div>
           <div className="cell-secondary">{u.email || 'No email'}</div>
         </div>
       ),
@@ -353,7 +355,7 @@ export function UsersPage() {
                   </div>
                   <div className="info-item">
                     <div className="info-label">Phone</div>
-                    <div className="info-value">{selectedUser.phoneNumber ? `${selectedUser.countryCode ?? ''}${selectedUser.phoneNumber}` : '—'}</div>
+                    <div className="info-value">{formatPhone(selectedUser.countryCode, selectedUser.phoneNumber)}</div>
                   </div>
                   <div className="info-item">
                     <div className="info-label">Email</div>

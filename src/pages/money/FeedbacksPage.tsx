@@ -9,7 +9,7 @@ import { Modal } from '@/components/ui/Modal'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { UserLink } from '@/components/ui/UserLink'
 import { useAdminData } from '@/context/AdminDataContext'
-import { formatCurrency, formatDateTime, shortId } from '@/lib/format'
+import { formatCurrency, formatDateTime, formatPhone, shortId } from '@/lib/format'
 import { getAdminFeedbackByIdApi, getAdminFeedbacksApi, resolveAdminAssetUrl, reviewAdminFeedbackApi, type AdminFeedbackItem, type AdminFeedbackUserSummary } from '@/services/adminApi'
 import { FeedbackAttachmentKind, FeedbackStatus, FeedbackType } from '@/types/enums'
 
@@ -18,7 +18,7 @@ type TabVal = 'ALL' | FeedbackStatus
 function formatSummaryUser(user?: AdminFeedbackUserSummary, fallbackId?: string): string {
   if (user?.nickName) return user.nickName
   if (user?.accountId) return user.accountId
-  if (user?.phoneNumber) return `${user.countryCode ?? ''}${user.phoneNumber}`
+  if (user?.phoneNumber) return formatPhone(user.countryCode, user.phoneNumber)
   if (user?.email) return user.email
   return fallbackId ? shortId(fallbackId) : 'Unknown'
 }

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  ExternalLink,
   Eye,
   FileCode2,
   Globe2,
@@ -28,7 +29,7 @@ import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
 import { Modal } from '@/components/ui/Modal'
 import { UserLink } from '@/components/ui/UserLink'
 import { ROUTES } from '@/config/navigation'
-import { formatCurrency, formatDateShort, formatDateTime, formatNumber, formatUserLabel } from '@/lib/format'
+import { buildSocialUrl, copyToClipboard, formatCurrency, formatDateShort, formatDateTime, formatNumber, formatPhone, formatUserLabel } from '@/lib/format'
 import { getAdminUserDetailApi, resolveAdminAssetUrl, type AdminUserAuditLogItem, type AdminUserDetailData } from '@/services/adminApi'
 import { FeedbackAttachmentKind } from '@/types/enums'
 import './UserDetailPage.css'
@@ -81,8 +82,10 @@ export function UserDetailPage() {
   }, [id])
 
   const copyText = (value: string, label: string) => {
-    void navigator.clipboard.writeText(value)
-    toast.success(`${label} copied`)
+    void copyToClipboard(value).then((ok) => {
+      if (ok) toast.success(`${label} copied`)
+      else toast.error(`Could not copy ${label}`)
+    })
   }
 
   if (loading) {
@@ -281,7 +284,7 @@ export function UserDetailPage() {
                     <div className="info-label">
                       <Phone size={12} style={{ marginRight: 4 }} /> Phone Number
                     </div>
-                    <div className="info-value">{user.phoneNumber ? `${user.countryCode ?? ''}${user.phoneNumber}` : '—'}</div>
+                    <div className="info-value">{formatPhone(user.countryCode, user.phoneNumber)}</div>
                   </div>
                   <div className="info-item">
                     <div className="info-label">
@@ -316,10 +319,36 @@ export function UserDetailPage() {
                 <div className="ud-social-grid">
                   {(['whatsapp', 'facebook', 'telegram', 'instagram'] as const).map((platform) => {
                     const value = user.socialAccounts?.[platform]
+                    const label = platform.charAt(0).toUpperCase() + platform.slice(1)
                     return (
                       <div key={platform} className="ud-social-item">
-                        <span style={{ textTransform: 'capitalize', fontWeight: 600 }}>{platform}</span>
-                        <span className={value ? 'cell-primary' : 'text-muted'}>{value || 'Not linked'}</span>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
+                          <div className={value ? 'cell-primary truncate' : 'text-muted'}>{value || 'Not linked'}</div>
+                        </div>
+                        {value && (
+                          <div className="ud-social-actions">
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-icon btn-sm"
+                              title={`Copy ${label}`}
+                              aria-label={`Copy ${label}`}
+                              onClick={() => copyText(value, label)}
+                            >
+                              <Copy size={13} />
+                            </button>
+                            <a
+                              href={buildSocialUrl(platform, value)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-secondary btn-icon btn-sm"
+                              title={`Open ${label}`}
+                              aria-label={`Open ${label}`}
+                            >
+                              <ExternalLink size={13} />
+                            </a>
+                          </div>
+                        )}
                       </div>
                     )
                   })}
@@ -904,12 +933,18 @@ export function UserDetailPage() {
                       </div>
                       <p style={{ fontSize: 13 }}>{fb.content}</p>
                       {fb.attachments.length > 0 && (
-                        <div className="row-flex" style={{ flexWrap: 'wrap' }}>
+                        <div className="ud-feedback-thumbs">
                           {fb.attachments.map((att) => {
                             const url = resolveAdminAssetUrl(att.url)
                             return att.kind === FeedbackAttachmentKind.IMAGE ? (
-                              <button key={att.url} type="button" className="btn btn-secondary btn-sm" onClick={() => setPreviewSrc(url)}>
-                                <Paperclip size={12} /> {att.name}
+                              <button
+                                key={att.url}
+                                type="button"
+                                className="ud-feedback-thumb"
+                                title={`Preview ${att.name}`}
+                                onClick={() => setPreviewSrc(url)}
+                              >
+                                <img src={url} alt={att.name} />
                               </button>
                             ) : (
                               <a key={att.url} href={url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
