@@ -81,7 +81,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
     title: 'CMS & Support',
     items: [
       { label: 'Banners', path: ROUTES.BANNERS, icon: 'Image' },
-      { label: 'Messages Center', path: ROUTES.MESSAGES, icon: 'Megaphone' },
+      { label: 'Messages Center', path: ROUTES.MESSAGES, icon: 'Megaphone', live: true },
       { label: 'FAQs', path: ROUTES.FAQS, icon: 'CircleHelp' },
       { label: 'Support Channels', path: ROUTES.SUPPORT_CHANNELS, icon: 'Headset' },
       { label: 'Find Us URLs', path: ROUTES.FIND_US, icon: 'Globe', live: true },

@@ -1,6 +1,6 @@
 import { ENV } from '@/config/env'
 import { apiRequest } from '@/lib/apiClient'
-import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, RegisterAs, Role } from '@/types/enums'
+import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, MessageCenterType, RegisterAs, Role } from '@/types/enums'
 import type { AdminUser, PaginatedResult } from '@/types/models'
 
 export interface AdminLoginPayload {
@@ -532,5 +532,104 @@ export function reorderAdminFindUsLinksApi(type: FindUsLinkType, orderedIds: str
   return apiRequest<{ items: AdminFindUsLinkItem[] }>('/admin/find-us/reorder', {
     method: 'PATCH',
     body: { type, orderedIds },
+  })
+}
+
+export interface AdminMessageCenterItem {
+  id: string
+  type: MessageCenterType
+  title: string
+  body: string
+  isPinned: boolean
+  isActive: boolean
+  startsAt: string | null
+  endsAt: string | null
+  readCount: number
+  createdBy?: string
+  createdByLabel?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GetAdminMessagesParams {
+  cursor?: string | null
+  limit?: number
+  type?: MessageCenterType | ''
+  isPinned?: boolean
+  isActive?: boolean
+  search?: string
+}
+
+export interface CreateAdminMessagePayload {
+  type: MessageCenterType
+  title: string
+  body: string
+  isPinned?: boolean
+  isActive?: boolean
+  startsAt?: string
+  endsAt?: string
+}
+
+export interface UpdateAdminMessagePayload {
+  type?: MessageCenterType
+  title?: string
+  body?: string
+  isPinned?: boolean
+  isActive?: boolean
+  startsAt?: string | null
+  endsAt?: string | null
+}
+
+export function getAdminMessagesApi(params: GetAdminMessagesParams = {}): Promise<PaginatedResult<AdminMessageCenterItem>> {
+  return apiRequest<PaginatedResult<AdminMessageCenterItem>>('/admin/messages', {
+    method: 'GET',
+    query: {
+      cursor: params.cursor || undefined,
+      limit: params.limit ?? 20,
+      type: params.type || undefined,
+      isPinned: params.isPinned !== undefined ? String(params.isPinned) : undefined,
+      isActive: params.isActive !== undefined ? String(params.isActive) : undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function getAdminMessageByIdApi(id: string): Promise<AdminMessageCenterItem> {
+  return apiRequest<AdminMessageCenterItem>(`/admin/messages/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}
+
+export function createAdminMessageApi(payload: CreateAdminMessagePayload): Promise<AdminMessageCenterItem> {
+  return apiRequest<AdminMessageCenterItem>('/admin/messages', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateAdminMessageApi(id: string, payload: UpdateAdminMessagePayload): Promise<AdminMessageCenterItem> {
+  return apiRequest<AdminMessageCenterItem>(`/admin/messages/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  })
+}
+
+export function toggleAdminMessagePinApi(id: string, isPinned: boolean): Promise<AdminMessageCenterItem> {
+  return apiRequest<AdminMessageCenterItem>(`/admin/messages/${encodeURIComponent(id)}/pin`, {
+    method: 'PATCH',
+    body: { isPinned },
+  })
+}
+
+export function toggleAdminMessageStatusApi(id: string, isActive: boolean): Promise<AdminMessageCenterItem> {
+  return apiRequest<AdminMessageCenterItem>(`/admin/messages/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { isActive },
+  })
+}
+
+export function deleteAdminMessageApi(id: string): Promise<{ id: string }> {
+  return apiRequest<{ id: string }>(`/admin/messages/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   })
 }
