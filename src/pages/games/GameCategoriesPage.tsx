@@ -74,10 +74,10 @@ export function GameCategoriesPage() {
       align: 'right',
       render: (c) => (
         <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(c)} aria-label="Edit category">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(c)} aria-label="Edit category" title="Edit category">
             <Pencil size={15} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(c)} aria-label="Delete category">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(c)} aria-label="Delete category" title="Delete category">
             <Trash2 size={15} />
           </button>
         </div>

@@ -122,10 +122,10 @@ export function BannersPage() {
       align: 'right',
       render: (b) => (
         <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(b)} aria-label="Edit banner">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(b)} aria-label="Edit banner" title="Edit banner">
             <Pencil size={15} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(b)} aria-label="Delete banner">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(b)} aria-label="Delete banner" title="Delete banner">
             <Trash2 size={15} />
           </button>
         </div>

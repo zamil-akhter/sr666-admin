@@ -69,7 +69,7 @@ export function CommissionRatesPage() {
       header: '',
       align: 'right',
       render: (r) => (
-        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(r)} aria-label="Edit rate">
+        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(r)} aria-label="Edit rate" title="Edit rate">
           <Pencil size={15} />
         </button>
       ),

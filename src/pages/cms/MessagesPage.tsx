@@ -383,6 +383,7 @@ export function MessagesPage() {
             type="button"
             className="btn btn-ghost btn-icon btn-sm"
             aria-label="View details"
+            title="View details"
             onClick={(e) => {
               e.stopPropagation()
               void openDetail(m)
@@ -394,6 +395,7 @@ export function MessagesPage() {
             type="button"
             className="btn btn-ghost btn-icon btn-sm"
             aria-label="Edit message"
+            title="Edit announcement"
             onClick={(e) => {
               e.stopPropagation()
               openEdit(m)
@@ -405,6 +407,7 @@ export function MessagesPage() {
             type="button"
             className="btn btn-ghost btn-icon btn-sm text-danger"
             aria-label="Delete message"
+            title="Delete announcement"
             onClick={(e) => {
               e.stopPropagation()
               setDeleteTarget(m)

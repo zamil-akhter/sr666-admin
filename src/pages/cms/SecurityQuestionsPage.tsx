@@ -76,10 +76,10 @@ export function SecurityQuestionsPage() {
       align: 'right',
       render: (q) => (
         <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(q)} aria-label="Edit question">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(q)} aria-label="Edit question" title="Edit question">
             <Pencil size={15} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(q)} aria-label="Delete question">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(q)} aria-label="Delete question" title="Delete question">
             <Trash2 size={15} />
           </button>
         </div>

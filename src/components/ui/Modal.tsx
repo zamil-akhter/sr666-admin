@@ -31,7 +31,7 @@ export function Modal({ open, title, subtitle, size = 'md', onClose, children, f
             <h2 className="modal-title">{title}</h2>
             {subtitle && <p className="card-subtitle">{subtitle}</p>}
           </div>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close modal" title="Close">
             <X size={18} />
           </button>
         </div>

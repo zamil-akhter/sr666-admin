@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -33,7 +33,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { STORAGE_KEYS } from '@/config/env'
-import { NAV_GROUPS } from '@/config/navigation'
+import { NAV_GROUPS, ROUTES } from '@/config/navigation'
 import { useAdminData } from '@/context/AdminDataContext'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
@@ -109,13 +109,19 @@ export function AppShell() {
       <div className="sidebar-backdrop" data-open={mobileOpen} onClick={() => setMobileOpen(false)} />
 
       <aside className="sidebar" data-collapsed={collapsed} data-mobile-open={mobileOpen}>
-        <div className="sidebar-brand">
+        <Link
+          to={ROUTES.DASHBOARD}
+          className="sidebar-brand"
+          title="Go to Dashboard"
+          aria-label="Go to Dashboard"
+          onClick={() => setMobileOpen(false)}
+        >
           <div className="brand-mark">SR</div>
           <div className="brand-copy">
             <div className="brand-title">SR666 Admin</div>
             <div className="brand-sub">Operations Console</div>
           </div>
-        </div>
+        </Link>
 
         <nav className="sidebar-nav" aria-label="Admin navigation">
           {NAV_GROUPS.map((group) => (
@@ -154,6 +160,7 @@ export function AppShell() {
               className="btn btn-ghost btn-icon mobile-menu-btn"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
+              title="Open menu"
             >
               <Menu size={19} />
             </button>
@@ -162,6 +169,7 @@ export function AppShell() {
               className="btn btn-ghost btn-icon desktop-collapse-btn"
               onClick={toggleCollapse}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
@@ -185,6 +193,7 @@ export function AppShell() {
                 })
               }}
               aria-label="Toggle light or dark theme"
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -197,7 +206,7 @@ export function AppShell() {
               </div>
             </div>
 
-            <button type="button" className="btn btn-ghost btn-icon" onClick={() => setLogoutOpen(true)} aria-label="Sign out">
+            <button type="button" className="btn btn-ghost btn-icon" onClick={() => setLogoutOpen(true)} aria-label="Sign out" title="Sign out">
               <LogOut size={18} />
             </button>
           </div>

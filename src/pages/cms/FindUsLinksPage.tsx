@@ -177,6 +177,7 @@ function LinkSectionCard({
                         type="button"
                         className="btn btn-ghost btn-icon btn-sm"
                         aria-label={`Copy ${item.url}`}
+                        title="Copy URL"
                         onClick={() => onCopy(item.url)}
                       >
                         <Copy size={13} />
@@ -187,6 +188,7 @@ function LinkSectionCard({
                         rel="noreferrer"
                         className="btn btn-ghost btn-icon btn-sm"
                         aria-label={`Open ${item.url}`}
+                        title="Open in new tab"
                       >
                         <ExternalLink size={13} />
                       </a>
@@ -201,6 +203,7 @@ function LinkSectionCard({
                         className="btn btn-ghost btn-icon btn-sm"
                         disabled={!canReorder || index === 0}
                         aria-label={`Move ${item.url} up`}
+                        title="Move up"
                         onClick={() => moveStep(index, -1)}
                       >
                         <ArrowUp size={14} />
@@ -210,6 +213,7 @@ function LinkSectionCard({
                         className="btn btn-ghost btn-icon btn-sm"
                         disabled={!canReorder || index === items.length - 1}
                         aria-label={`Move ${item.url} down`}
+                        title="Move down"
                         onClick={() => moveStep(index, 1)}
                       >
                         <ArrowDown size={14} />
@@ -227,6 +231,7 @@ function LinkSectionCard({
                         type="button"
                         className="btn btn-ghost btn-icon btn-sm"
                         aria-label="Edit link"
+                        title="Edit link"
                         onClick={() => onEdit(item)}
                       >
                         <Pencil size={15} />
@@ -235,6 +240,7 @@ function LinkSectionCard({
                         type="button"
                         className="btn btn-ghost btn-icon btn-sm text-danger"
                         aria-label="Delete link"
+                        title="Delete link"
                         onClick={() => onDelete(item)}
                       >
                         <Trash2 size={15} />

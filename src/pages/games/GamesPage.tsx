@@ -99,7 +99,7 @@ export function GamesPage() {
       header: '',
       align: 'right',
       render: (g) => (
-        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(g)} aria-label="Edit game">
+        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(g)} aria-label="Edit game" title="Edit game">
           <Pencil size={15} />
         </button>
       ),

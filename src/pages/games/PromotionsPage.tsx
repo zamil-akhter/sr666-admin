@@ -100,7 +100,7 @@ export function PromotionsPage() {
       header: '',
       align: 'right',
       render: (p) => (
-        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(p)} aria-label="Edit promotion">
+        <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(p)} aria-label="Edit promotion" title="Edit promotion">
           <Pencil size={15} />
         </button>
       ),

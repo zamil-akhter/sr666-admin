@@ -30,7 +30,7 @@ export function Drawer({ open, title, subtitle, onClose, children, footer }: Dra
             <h2 className="modal-title">{title}</h2>
             {subtitle && <p className="card-subtitle">{subtitle}</p>}
           </div>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close drawer">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close drawer" title="Close">
             <X size={18} />
           </button>
         </div>

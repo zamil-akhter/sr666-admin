@@ -117,10 +117,10 @@ export function SupportChannelsPage() {
       align: 'right',
       render: (c) => (
         <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(c)} aria-label="Edit channel">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(c)} aria-label="Edit channel" title="Edit channel">
             <Pencil size={15} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(c)} aria-label="Delete channel">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(c)} aria-label="Delete channel" title="Delete channel">
             <Trash2 size={15} />
           </button>
         </div>

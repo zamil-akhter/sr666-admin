@@ -32,6 +32,12 @@
   padding: 0 18px;
   border-bottom: 1px solid var(--sidebar-border);
   flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.sidebar-brand:hover {
+  background: var(--sidebar-hover-bg);
 }
 
 .brand-mark {

@@ -86,10 +86,10 @@ export function FaqsPage() {
       align: 'right',
       render: (f) => (
         <div className="row-flex" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(f)} aria-label="Edit FAQ">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => openEdit(f)} aria-label="Edit FAQ" title="Edit FAQ">
             <Pencil size={15} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(f)} aria-label="Delete FAQ">
+          <button type="button" className="btn btn-ghost btn-icon btn-sm text-danger" onClick={() => setDeleteTarget(f)} aria-label="Delete FAQ" title="Delete FAQ">
             <Trash2 size={15} />
           </button>
         </div>
