@@ -1,6 +1,6 @@
 import { ENV } from '@/config/env'
 import { apiRequest } from '@/lib/apiClient'
-import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, MessageCenterType, RegisterAs, Role, SupportPlatform } from '@/types/enums'
+import type { FaqCategory, FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, MessageCenterType, RegisterAs, Role, SupportPlatform } from '@/types/enums'
 import type { AdminUser, PaginatedResult } from '@/types/models'
 
 export interface AdminLoginPayload {
@@ -729,6 +729,90 @@ export function reorderAdminSupportChannelsApi(orderedIds: string[]): Promise<{ 
 
 export function deleteAdminSupportChannelApi(id: string): Promise<{ id: string }> {
   return apiRequest<{ id: string }>(`/admin/support-channels/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}
+
+export interface AdminFaqItem {
+  id: string
+  category: FaqCategory
+  question: string
+  answer: string
+  sortOrder: number
+  isActive: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GetAdminFaqsParams {
+  category?: FaqCategory | ''
+  isActive?: boolean
+  search?: string
+}
+
+export interface CreateFaqPayload {
+  category: FaqCategory
+  question: string
+  answer: string
+  sortOrder?: number
+  isActive?: boolean
+}
+
+export interface UpdateFaqPayload {
+  category?: FaqCategory
+  question?: string
+  answer?: string
+  sortOrder?: number
+  isActive?: boolean
+}
+
+export function getAdminFaqsApi(params: GetAdminFaqsParams = {}): Promise<{ items: AdminFaqItem[] }> {
+  return apiRequest<{ items: AdminFaqItem[] }>('/admin/faqs', {
+    method: 'GET',
+    query: {
+      category: params.category || undefined,
+      isActive: params.isActive !== undefined ? String(params.isActive) : undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function getAdminFaqByIdApi(id: string): Promise<AdminFaqItem> {
+  return apiRequest<AdminFaqItem>(`/admin/faqs/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}
+
+export function createAdminFaqApi(payload: CreateFaqPayload): Promise<AdminFaqItem> {
+  return apiRequest<AdminFaqItem>('/admin/faqs', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateAdminFaqApi(id: string, payload: UpdateFaqPayload): Promise<AdminFaqItem> {
+  return apiRequest<AdminFaqItem>(`/admin/faqs/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  })
+}
+
+export function toggleAdminFaqStatusApi(id: string, isActive: boolean): Promise<AdminFaqItem> {
+  return apiRequest<AdminFaqItem>(`/admin/faqs/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { isActive },
+  })
+}
+
+export function reorderAdminFaqsApi(category: FaqCategory, orderedIds: string[]): Promise<{ items: AdminFaqItem[] }> {
+  return apiRequest<{ items: AdminFaqItem[] }>('/admin/faqs/reorder', {
+    method: 'PATCH',
+    body: { category, orderedIds },
+  })
+}
+
+export function deleteAdminFaqApi(id: string): Promise<{ id: string }> {
+  return apiRequest<{ id: string }>(`/admin/faqs/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 }
