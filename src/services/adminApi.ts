@@ -527,3 +527,10 @@ export function deleteAdminFindUsLinkApi(id: string): Promise<{ id: string }> {
     method: 'DELETE',
   })
 }
+
+export function reorderAdminFindUsLinksApi(type: FindUsLinkType, orderedIds: string[]): Promise<{ items: AdminFindUsLinkItem[] }> {
+  return apiRequest<{ items: AdminFindUsLinkItem[] }>('/admin/find-us/reorder', {
+    method: 'PATCH',
+    body: { type, orderedIds },
+  })
+}
