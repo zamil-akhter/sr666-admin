@@ -59,7 +59,9 @@ export function UserDetailPage() {
       setData(res)
       setLoadedAt(Date.now())
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load user details.')
+      const msg = err instanceof Error ? err.message : 'Failed to load user details.'
+      setError(msg)
+      toast.error(msg)
       setData(null)
     } finally {
       setLoading(false)
@@ -79,7 +81,9 @@ export function UserDetailPage() {
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Failed to load user details.')
+        const msg = err instanceof Error ? err.message : 'Failed to load user details.'
+        setError(msg)
+        toast.error(msg)
         setData(null)
         setLoading(false)
       })
@@ -166,9 +170,9 @@ export function UserDetailPage() {
         <Link to={ROUTES.USERS} className="btn btn-secondary btn-sm" style={{ width: 'fit-content' }}>
           <ArrowLeft size={15} /> Back to Users
         </Link>
-        <div className="notice-banner danger">
-          <ShieldAlert size={18} />
-          <span>{error || 'User record not found.'}</span>
+        <div className="card empty-state">
+          <ShieldAlert size={28} />
+          <div className="empty-state-title">{error || 'User record not found.'}</div>
         </div>
       </div>
     )

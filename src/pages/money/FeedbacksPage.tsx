@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Paperclip, RefreshCw, Search, ShieldAlert } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Paperclip, RefreshCw, Search } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Tabs } from '@/components/ui/Controls'
@@ -27,7 +27,6 @@ export function FeedbacksPage() {
   const { recordAudit } = useAdminData()
   const [items, setItems] = useState<AdminFeedbackItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   const [tab, setTab] = useState<TabVal>(FeedbackStatus.PENDING)
   const [typeFilter, setTypeFilter] = useState<FeedbackType | ''>('')
@@ -59,7 +58,6 @@ export function FeedbacksPage() {
 
   const loadFeedbacks = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const res = await getAdminFeedbacksApi({
         cursor: currentCursor,
@@ -73,7 +71,7 @@ export function FeedbacksPage() {
       setHasNextPage(res.pagination.hasNextPage)
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load feedbacks.'
-      setError(msg)
+      toast.error(msg)
       setItems([])
     } finally {
       setLoading(false)
@@ -91,7 +89,6 @@ export function FeedbacksPage() {
     })
       .then((res) => {
         if (cancelled) return
-        setError(null)
         setItems(res.items)
         setNextCursor(res.pagination.nextCursor)
         setHasNextPage(res.pagination.hasNextPage)
@@ -100,7 +97,7 @@ export function FeedbacksPage() {
       .catch((err: unknown) => {
         if (cancelled) return
         const msg = err instanceof Error ? err.message : 'Failed to load feedbacks.'
-        setError(msg)
+        toast.error(msg)
         setItems([])
         setLoading(false)
       })
@@ -239,13 +236,6 @@ export function FeedbacksPage() {
         }
       />
 
-      {error && (
-        <div className="notice-banner danger">
-          <ShieldAlert size={16} />
-          <span>{error}</span>
-        </div>
-      )}
-
       <section className="card">
         <div style={{ padding: '0 16px' }}>
           <Tabs<TabVal>
@@ -314,8 +304,8 @@ export function FeedbacksPage() {
           getRowKey={(f) => f.id}
           loading={loading}
           onRowClick={(f) => void openReview(f)}
-          emptyTitle={error ? 'Could not load feedbacks' : 'No matching feedbacks'}
-          emptyDescription={error ? 'Ensure sr666-backend is running and your admin token is valid.' : 'Try changing filters or search keywords.'}
+          emptyTitle="No matching feedbacks"
+          emptyDescription="Try changing filters or search keywords."
           footer={
             <>
               <span>

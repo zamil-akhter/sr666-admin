@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Copy, ExternalLink, LockOpen, RefreshCw, Search, ShieldAlert, Smartphone, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Copy, ExternalLink, LockOpen, RefreshCw, Search, Smartphone, Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Tabs } from '@/components/ui/Controls'
@@ -24,7 +24,6 @@ export function UsersPage() {
 
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -60,7 +59,6 @@ export function UsersPage() {
 
   const loadUsers = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const res = await getAdminUsersApi({
         cursor: currentCursor,
@@ -74,7 +72,7 @@ export function UsersPage() {
       setHasNextPage(res.pagination.hasNextPage)
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load users.'
-      setError(msg)
+      toast.error(msg)
       setUsers([])
     } finally {
       setLoading(false)
@@ -92,7 +90,6 @@ export function UsersPage() {
     })
       .then((res) => {
         if (cancelled) return
-        setError(null)
         setUsers(res.items)
         setNextCursor(res.pagination.nextCursor)
         setHasNextPage(res.pagination.hasNextPage)
@@ -101,7 +98,7 @@ export function UsersPage() {
       .catch((err: unknown) => {
         if (cancelled) return
         const msg = err instanceof Error ? err.message : 'Failed to load users.'
-        setError(msg)
+        toast.error(msg)
         setUsers([])
         setLoading(false)
       })
@@ -225,13 +222,6 @@ export function UsersPage() {
         }
       />
 
-      {error && (
-        <div className="notice-banner danger">
-          <ShieldAlert size={16} />
-          <span>{error}</span>
-        </div>
-      )}
-
       <section className="card">
         <div className="toolbar">
           <div className="toolbar-group" style={{ flex: 1 }}>
@@ -296,8 +286,8 @@ export function UsersPage() {
           getRowKey={(u) => u.id}
           loading={loading}
           onRowClick={openUser}
-          emptyTitle={error ? 'Could not load users' : 'No matching users'}
-          emptyDescription={error ? 'Check that sr666-backend is running and your admin token is valid.' : 'Try clearing filters or searching a different keyword.'}
+          emptyTitle="No matching users"
+          emptyDescription="Try clearing filters or searching a different keyword."
           footer={
             <>
               <span>

@@ -16,7 +16,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Activity, Clock, Download, Globe2, MapPin, RefreshCw, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
+import { Activity, Clock, Download, Globe2, MapPin, RefreshCw, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
+import { toast } from 'react-toastify'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ROUTES } from '@/config/navigation'
@@ -56,11 +57,9 @@ export function UserAnalyticsPage() {
   const [activity, setActivity] = useState<UserAnalyticsActivityData | null>(null)
   const [loading, setLoading] = useState(true)
   const [geoLoading, setGeoLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const loadAll = useCallback(async (selectedRange: AnalyticsRange, selectedCountry: string) => {
     setLoading(true)
-    setError(null)
     try {
       const [ov, geo, act] = await Promise.all([
         getUserAnalyticsOverviewApi(selectedRange),
@@ -71,7 +70,7 @@ export function UserAnalyticsPage() {
       setGeography(geo)
       setActivity(act)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load user analytics.')
+      toast.error(err instanceof Error ? err.message : 'Failed to load user analytics.')
     } finally {
       setLoading(false)
     }
@@ -85,14 +84,13 @@ export function UserAnalyticsPage() {
     ])
       .then(([ov, act]) => {
         if (cancelled) return
-        setError(null)
         setOverview(ov)
         setActivity(act)
         setLoading(false)
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Failed to load user analytics.')
+        toast.error(err instanceof Error ? err.message : 'Failed to load user analytics.')
         setLoading(false)
       })
     return () => {
@@ -110,7 +108,7 @@ export function UserAnalyticsPage() {
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Failed to load geography analytics.')
+        toast.error(err instanceof Error ? err.message : 'Failed to load geography analytics.')
         setGeoLoading(false)
       })
     return () => {
@@ -172,13 +170,6 @@ export function UserAnalyticsPage() {
           </>
         }
       />
-
-      {error && (
-        <div className="notice-banner danger">
-          <ShieldAlert size={16} />
-          <span>{error}</span>
-        </div>
-      )}
 
       {/* Executive KPI Row */}
       <div className="grid-4">
