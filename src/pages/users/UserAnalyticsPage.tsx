@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Area,
@@ -16,25 +16,20 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Activity, Clock, Download, Globe2, MapPin, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
+import { Activity, Clock, Download, Globe2, MapPin, RefreshCw, ShieldAlert, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ROUTES } from '@/config/navigation'
-import {
-  CITY_STATS,
-  COUNTRY_STATS,
-  DEVICE_BREAKDOWN,
-  GROWTH_SERIES,
-  HOURLY_SIGNUPS,
-  OS_BREAKDOWN,
-  REGISTRATION_METHODS,
-  RETENTION_COHORTS,
-  THEME_PREFERENCES,
-  VERIFICATION_FUNNEL,
-  WEEKDAY_ACTIVITY,
-  type AnalyticsRange,
-} from '@/data/userAnalyticsData'
 import { exportToCsv, formatNumber } from '@/lib/format'
+import {
+  getUserAnalyticsActivityApi,
+  getUserAnalyticsGeographyApi,
+  getUserAnalyticsOverviewApi,
+  type AnalyticsRange,
+  type UserAnalyticsActivityData,
+  type UserAnalyticsGeographyData,
+  type UserAnalyticsOverviewData,
+} from '@/services/adminApi'
 import './UserAnalyticsPage.css'
 
 const TOOLTIP_STYLE = {
@@ -56,16 +51,81 @@ export function UserAnalyticsPage() {
   const [range, setRange] = useState<AnalyticsRange>('7d')
   const [countryFilter, setCountryFilter] = useState<string>('ALL')
 
-  const series = GROWTH_SERIES[range]
-  const periodNewUsers = useMemo(() => series.reduce((sum, point) => sum + point.newUsers, 0), [series])
-  const peakHour = useMemo(() => HOURLY_SIGNUPS.reduce((best, cur) => (cur.signups > best.signups ? cur : best), HOURLY_SIGNUPS[0]), [])
-  const topCountry = COUNTRY_STATS[0]
-  const totalUsers = series[series.length - 1]?.cumulative ?? 1904
+  const [overview, setOverview] = useState<UserAnalyticsOverviewData | null>(null)
+  const [geography, setGeography] = useState<UserAnalyticsGeographyData | null>(null)
+  const [activity, setActivity] = useState<UserAnalyticsActivityData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [geoLoading, setGeoLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const visibleCities = useMemo(
-    () => (countryFilter === 'ALL' ? CITY_STATS : CITY_STATS.filter((c) => c.code === countryFilter)),
-    [countryFilter],
-  )
+  const loadAll = useCallback(async (selectedRange: AnalyticsRange, selectedCountry: string) => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [ov, geo, act] = await Promise.all([
+        getUserAnalyticsOverviewApi(selectedRange),
+        getUserAnalyticsGeographyApi(selectedCountry),
+        getUserAnalyticsActivityApi(selectedRange),
+      ])
+      setOverview(ov)
+      setGeography(geo)
+      setActivity(act)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load user analytics.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([
+      getUserAnalyticsOverviewApi(range),
+      getUserAnalyticsActivityApi(range),
+    ])
+      .then(([ov, act]) => {
+        if (cancelled) return
+        setError(null)
+        setOverview(ov)
+        setActivity(act)
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setError(err instanceof Error ? err.message : 'Failed to load user analytics.')
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [range])
+
+  useEffect(() => {
+    let cancelled = false
+    getUserAnalyticsGeographyApi(countryFilter)
+      .then((geo) => {
+        if (cancelled) return
+        setGeography(geo)
+        setGeoLoading(false)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setError(err instanceof Error ? err.message : 'Failed to load geography analytics.')
+        setGeoLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [countryFilter])
+
+  const series = overview?.growthSeries ?? []
+  const countries = geography?.countries ?? []
+  const cities = geography?.cities ?? []
+  const hourlySignups = activity?.hourlySignups ?? []
+  const weekdayActivity = activity?.weekdayActivity ?? []
+  const peakHour = activity?.peakHour
+  const topCountry = countries[0]
+  const topCity = cities[0]
 
   const handleExport = () => {
     exportToCsv(
@@ -79,8 +139,8 @@ export function UserAnalyticsPage() {
     <div className="stack-lg">
       <PageHeader
         title="User Analytics"
-        subtitle="Complete user growth, geographic distribution, peak arrival hours, onboarding funnel & retention insights."
-        mode="preview"
+        subtitle="Live growth, geographic distribution, arrival hours, onboarding funnel & cohort retention."
+        mode="live"
         actions={
           <>
             <div className="ua-range-toggle" role="group" aria-label="Growth timeframe">
@@ -90,13 +150,20 @@ export function UserAnalyticsPage() {
                   type="button"
                   className="ua-range-btn"
                   data-active={range === item}
-                  onClick={() => setRange(item)}
+                  onClick={() => {
+                    if (range === item) return
+                    setRange(item)
+                    setLoading(true)
+                  }}
                 >
                   {item.toUpperCase()}
                 </button>
               ))}
             </div>
-            <button type="button" className="btn btn-secondary" onClick={handleExport}>
+            <button type="button" className="btn btn-secondary" onClick={() => void loadAll(range, countryFilter)} disabled={loading}>
+              <RefreshCw size={15} /> Refresh
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={handleExport} disabled={series.length === 0}>
               <Download size={15} /> Export CSV
             </button>
             <Link to={ROUTES.USERS} className="btn btn-primary">
@@ -105,6 +172,13 @@ export function UserAnalyticsPage() {
           </>
         }
       />
+
+      {error && (
+        <div className="notice-banner danger">
+          <ShieldAlert size={16} />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Executive KPI Row */}
       <div className="grid-4">
@@ -115,8 +189,10 @@ export function UserAnalyticsPage() {
               <Users size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(totalUsers)}</div>
-          <div className="kpi-meta">+21.6% vs prior {range.toUpperCase()}</div>
+          <div className="kpi-value">{overview ? formatNumber(overview.summary.totalUsers) : '—'}</div>
+          <div className="kpi-meta">
+            {overview ? `${overview.summary.growthPct >= 0 ? '+' : ''}${overview.summary.growthPct}% vs prior ${range.toUpperCase()}` : 'Loading...'}
+          </div>
         </div>
 
         <div className="card kpi-card">
@@ -126,8 +202,10 @@ export function UserAnalyticsPage() {
               <UserPlus size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(periodNewUsers)}</div>
-          <div className="kpi-meta">Peak arrival at {peakHour.hour} ({peakHour.signups} users/hr)</div>
+          <div className="kpi-value">{overview ? formatNumber(overview.summary.newUsersInRange) : '—'}</div>
+          <div className="kpi-meta">
+            {peakHour ? `Peak arrival at ${peakHour.hour} (${peakHour.signups} users)` : 'Aggregating signup times...'}
+          </div>
         </div>
 
         <div className="card kpi-card">
@@ -137,8 +215,10 @@ export function UserAnalyticsPage() {
               <Activity size={17} />
             </span>
           </div>
-          <div className="kpi-value">65.4%</div>
-          <div className="kpi-meta">Top region: {topCountry.country} ({topCountry.share}%)</div>
+          <div className="kpi-value">{overview ? `${overview.summary.activeUserRate}%` : '—'}</div>
+          <div className="kpi-meta">
+            {topCountry ? `Top region: ${topCountry.country} (${topCountry.share}%)` : `${overview?.summary.activeUsersInRange ?? 0} active users`}
+          </div>
         </div>
 
         <div className="card kpi-card">
@@ -148,8 +228,10 @@ export function UserAnalyticsPage() {
               <ShieldCheck size={17} />
             </span>
           </div>
-          <div className="kpi-value">74.2%</div>
-          <div className="kpi-meta">1,412 of 1,904 accounts verified</div>
+          <div className="kpi-value">{overview ? `${overview.summary.phoneVerificationRate}%` : '—'}</div>
+          <div className="kpi-meta">
+            {overview ? `${formatNumber(overview.summary.phoneVerifiedCount)} of ${formatNumber(overview.summary.totalUsers)} verified` : 'Loading...'}
+          </div>
         </div>
       </div>
 
@@ -158,12 +240,21 @@ export function UserAnalyticsPage() {
         <div className="row-flex">
           <Clock size={16} />
           <span>
-            <strong>Peak Signup Window:</strong> Most users join between <strong>18:00 – 23:00</strong>, especially on <strong>Saturday & Sunday</strong>.
+            <strong>Peak Signup Window:</strong>{' '}
+            {peakHour ? (
+              <>
+                Most users joined around <strong>{peakHour.hour} UTC</strong> ({peakHour.signups} signups in {range.toUpperCase()}).
+              </>
+            ) : (
+              'Collecting live signup timestamps.'
+            )}
           </span>
         </div>
-        <Badge tone="accent">
-          {CITY_STATS[0].city} & {CITY_STATS[1].city} drive 33.7% of all users
-        </Badge>
+        {topCity && (
+          <Badge tone="accent">
+            Top city: {topCity.city} ({topCity.share}%)
+          </Badge>
+        )}
       </div>
 
       {/* Growth & Cumulative Graph */}
@@ -171,9 +262,9 @@ export function UserAnalyticsPage() {
         <div className="card-header">
           <div>
             <h2 className="card-title">User Growth & Cumulative Trend</h2>
-            <p className="card-subtitle">New signups (bars) vs total active & cumulative users ({range.toUpperCase()})</p>
+            <p className="card-subtitle">New signups (bars) vs active & cumulative users ({range.toUpperCase()})</p>
           </div>
-          <Badge tone="neutral">{range.toUpperCase()} view</Badge>
+          <Badge tone="neutral">{loading ? 'Refreshing...' : `${range.toUpperCase()} live`}</Badge>
         </div>
         <div className="card-body ua-chart-box">
           <ResponsiveContainer width="100%" height="100%">
@@ -199,17 +290,17 @@ export function UserAnalyticsPage() {
               <Globe2 size={17} />
               <div>
                 <h2 className="card-title">Users by Country</h2>
-                <p className="card-subtitle">Geographic reach & active engagement share</p>
+                <p className="card-subtitle">Unique users from latest session geo metadata ({geography?.totalTrackedUsers ?? 0} tracked)</p>
               </div>
             </div>
           </div>
           <div className="card-body stack-md">
             <div className="ua-chart-box-sm">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={COUNTRY_STATS} layout="vertical" margin={{ left: 16, right: 16 }}>
+                <BarChart data={countries} layout="vertical" margin={{ left: 16, right: 16 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
                   <XAxis type="number" stroke="var(--text-muted)" fontSize={12} />
-                  <YAxis type="category" dataKey="country" stroke="var(--text-muted)" fontSize={12} width={92} />
+                  <YAxis type="category" dataKey="country" stroke="var(--text-muted)" fontSize={12} width={96} />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Bar dataKey="users" name="Users" fill="var(--chart-primary)" radius={[0, 7, 7, 0]} />
                 </BarChart>
@@ -223,27 +314,33 @@ export function UserAnalyticsPage() {
                     <th>Country</th>
                     <th>Users</th>
                     <th>Share</th>
-                    <th>Active Rate</th>
-                    <th style={{ textAlign: 'right' }}>Growth</th>
+                    <th style={{ textAlign: 'right' }}>Active Rate</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {COUNTRY_STATS.map((c) => (
-                    <tr key={c.code}>
-                      <td>
-                        <div className="row-flex">
-                          <span className="ua-country-code">{c.code}</span>
-                          <span className="cell-primary">{c.country}</span>
-                        </div>
-                      </td>
-                      <td>{formatNumber(c.users)}</td>
-                      <td>{c.share}%</td>
-                      <td>{c.activeRate}%</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <span className="ua-growth-pill">+{c.growthPct}%</span>
+                  {countries.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} style={{ textAlign: 'center', padding: 20 }} className="text-muted">
+                        No session geography data yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    countries.map((c) => (
+                      <tr key={c.code}>
+                        <td>
+                          <div className="row-flex">
+                            <span className="ua-country-code">{c.code}</span>
+                            <span className="cell-primary">{c.country}</span>
+                          </div>
+                        </td>
+                        <td>{formatNumber(c.users)}</td>
+                        <td>{c.share}%</td>
+                        <td style={{ textAlign: 'right' }}>
+                          <span className="ua-growth-pill">{c.activeRate}%</span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -256,17 +353,20 @@ export function UserAnalyticsPage() {
               <MapPin size={17} />
               <div>
                 <h2 className="card-title">Top Cities</h2>
-                <p className="card-subtitle">Where your users come from</p>
+                <p className="card-subtitle">{geoLoading ? 'Filtering cities...' : 'Where your users come from'}</p>
               </div>
             </div>
             <select
               className="select ua-city-filter"
               value={countryFilter}
-              onChange={(e) => setCountryFilter(e.target.value)}
+              onChange={(e) => {
+                setCountryFilter(e.target.value)
+                setGeoLoading(true)
+              }}
               aria-label="Filter cities by country"
             >
               <option value="ALL">All countries</option>
-              {COUNTRY_STATS.filter((c) => c.code !== 'GL').map((c) => (
+              {countries.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.country}
                 </option>
@@ -274,26 +374,32 @@ export function UserAnalyticsPage() {
             </select>
           </div>
           <div className="card-body ua-rank-list">
-            {visibleCities.map((city) => (
-              <div key={`${city.code}-${city.city}`} className="ua-rank-item">
-                <div className="ua-rank-top">
-                  <div className="row-flex">
-                    <span className="ua-country-code">{city.code}</span>
-                    <span className="cell-primary">{city.city}</span>
-                    <span className="text-muted" style={{ fontSize: 12 }}>
-                      {city.country}
-                    </span>
+            {cities.length === 0 ? (
+              <p className="text-muted" style={{ textAlign: 'center', padding: 24 }}>
+                No city records found for this filter.
+              </p>
+            ) : (
+              cities.map((city) => (
+                <div key={`${city.code}-${city.city}`} className="ua-rank-item">
+                  <div className="ua-rank-top">
+                    <div className="row-flex">
+                      <span className="ua-country-code">{city.code}</span>
+                      <span className="cell-primary">{city.city}</span>
+                      <span className="text-muted" style={{ fontSize: 12 }}>
+                        {city.country}
+                      </span>
+                    </div>
+                    <div className="row-flex">
+                      <strong>{formatNumber(city.users)}</strong>
+                      <span className="ua-growth-pill">{city.share}%</span>
+                    </div>
                   </div>
-                  <div className="row-flex">
-                    <strong>{formatNumber(city.users)}</strong>
-                    <span className="ua-growth-pill">+{city.growthPct}%</span>
+                  <div className="ua-meter-track">
+                    <div className="ua-meter-fill" style={{ width: `${Math.min(100, city.share)}%` }} />
                   </div>
                 </div>
-                <div className="ua-meter-track">
-                  <div className="ua-meter-fill" style={{ width: `${Math.min(100, city.share * 4.5)}%` }} />
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </section>
       </div>
@@ -304,13 +410,13 @@ export function UserAnalyticsPage() {
           <div className="card-header">
             <div>
               <h2 className="card-title">When Users Join (Hourly Pattern)</h2>
-              <p className="card-subtitle">Average signups by hour of day (local timezone)</p>
+              <p className="card-subtitle">Signups grouped into 2-hour UTC buckets</p>
             </div>
-            <Badge tone="success">Peak {peakHour.hour}</Badge>
+            {peakHour && <Badge tone="success">Peak {peakHour.hour}</Badge>}
           </div>
           <div className="card-body ua-chart-box-sm">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={HOURLY_SIGNUPS}>
+              <AreaChart data={hourlySignups}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis dataKey="hour" stroke="var(--text-muted)" fontSize={12} />
                 <YAxis stroke="var(--text-muted)" fontSize={12} />
@@ -330,7 +436,7 @@ export function UserAnalyticsPage() {
           </div>
           <div className="card-body ua-chart-box-sm">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={WEEKDAY_ACTIVITY}>
+              <BarChart data={weekdayActivity}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis dataKey="day" stroke="var(--text-muted)" fontSize={12} />
                 <YAxis stroke="var(--text-muted)" fontSize={12} />
@@ -349,24 +455,23 @@ export function UserAnalyticsPage() {
           <div className="card-header">
             <div>
               <h2 className="card-title">Onboarding & Verification Funnel</h2>
-              <p className="card-subtitle">Conversion from registration to first deposit</p>
+              <p className="card-subtitle">Real-time conversion from registration to approved deposit</p>
             </div>
           </div>
           <div className="card-body stack-md">
-            {VERIFICATION_FUNNEL.map((stage, idx) => (
+            {(overview?.funnel ?? []).map((stage, idx, arr) => (
               <div key={stage.step} className="ua-funnel-row">
                 <span className="cell-primary" style={{ fontSize: 13 }}>
                   {idx + 1}. {stage.step}
                 </span>
                 <div className="ua-meter-track" style={{ height: 12 }}>
                   <div
-                    className={`ua-meter-fill ${idx === 0 || idx === VERIFICATION_FUNNEL.length - 1 ? 'ua-meter-fill--highlight' : ''}`}
+                    className={`ua-meter-fill ${idx === 0 || idx === arr.length - 1 ? 'ua-meter-fill--highlight' : ''}`}
                     style={{ width: `${stage.percent}%` }}
                   />
                 </div>
                 <div style={{ textAlign: 'right', fontSize: 13 }}>
-                  <strong>{formatNumber(stage.count)}</strong>{' '}
-                  <span className="text-muted">({stage.percent}%)</span>
+                  <strong>{formatNumber(stage.count)}</strong> <span className="text-muted">({stage.percent}%)</span>
                 </div>
               </div>
             ))}
@@ -385,7 +490,7 @@ export function UserAnalyticsPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={REGISTRATION_METHODS}
+                    data={overview?.registrationMethods ?? []}
                     dataKey="value"
                     nameKey="name"
                     innerRadius={52}
@@ -400,7 +505,7 @@ export function UserAnalyticsPage() {
               </ResponsiveContainer>
             </div>
             <div className="ua-legend-list">
-              {REGISTRATION_METHODS.map((item, idx) => (
+              {(overview?.registrationMethods ?? []).map((item, idx) => (
                 <div key={item.name} className="ua-legend-item">
                   <div className="row-flex">
                     <span
@@ -422,9 +527,9 @@ export function UserAnalyticsPage() {
       {/* Devices, OS & Preferences */}
       <div className="grid-3">
         {[
-          { title: 'Device Breakdown', subtitle: 'How users access the platform', items: DEVICE_BREAKDOWN, icon: <Smartphone size={16} /> },
-          { title: 'Operating System', subtitle: 'Detected from user_sessions', items: OS_BREAKDOWN, icon: <Activity size={16} /> },
-          { title: 'Theme Preferences', subtitle: 'User display mode choices', items: THEME_PREFERENCES, icon: <Users size={16} /> },
+          { title: 'Device Breakdown', subtitle: 'Detected from user_sessions', items: activity?.devices ?? [], icon: <Smartphone size={16} /> },
+          { title: 'Operating System', subtitle: 'Client OS distribution', items: activity?.operatingSystems ?? [], icon: <Activity size={16} /> },
+          { title: 'Theme Preferences', subtitle: 'User display mode choices', items: overview?.themePreferences ?? [], icon: <Users size={16} /> },
         ].map((card) => (
           <section key={card.title} className="card">
             <div className="card-header">
@@ -437,19 +542,23 @@ export function UserAnalyticsPage() {
               </div>
             </div>
             <div className="card-body ua-rank-list">
-              {card.items.map((item) => (
-                <div key={item.name} className="ua-rank-item">
-                  <div className="ua-rank-top">
-                    <span className="text-secondary">{item.name}</span>
-                    <span>
-                      <strong>{item.share}%</strong> <span className="text-muted">({formatNumber(item.value)})</span>
-                    </span>
+              {card.items.length === 0 ? (
+                <p className="text-muted">No data yet.</p>
+              ) : (
+                card.items.map((item) => (
+                  <div key={item.name} className="ua-rank-item">
+                    <div className="ua-rank-top">
+                      <span className="text-secondary">{item.name}</span>
+                      <span>
+                        <strong>{item.share}%</strong> <span className="text-muted">({formatNumber(item.value)})</span>
+                      </span>
+                    </div>
+                    <div className="ua-meter-track">
+                      <div className="ua-meter-fill" style={{ width: `${item.share}%` }} />
+                    </div>
                   </div>
-                  <div className="ua-meter-track">
-                    <div className="ua-meter-fill" style={{ width: `${item.share}%` }} />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </section>
         ))}
@@ -477,17 +586,13 @@ export function UserAnalyticsPage() {
               </tr>
             </thead>
             <tbody>
-              {RETENTION_COHORTS.map((row) => (
+              {(activity?.retentionCohorts ?? []).map((row) => (
                 <tr key={row.cohort}>
                   <td className="cell-primary">{row.cohort}</td>
                   <td>{formatNumber(row.users)}</td>
                   {[row.d1, row.d3, row.d7, row.d14, row.d30].map((val, i) => (
                     <td key={`${row.cohort}-${i}`} style={{ textAlign: 'center' }}>
-                      {val === null ? (
-                        <span className="text-muted">—</span>
-                      ) : (
-                        <span className={getCohortClass(val)}>{val}%</span>
-                      )}
+                      {val === null ? <span className="text-muted">—</span> : <span className={getCohortClass(val)}>{val}%</span>}
                     </td>
                   ))}
                 </tr>

@@ -123,3 +123,115 @@ export function reviewAdminFeedbackApi(id: string, payload: ReviewFeedbackPayloa
     body: payload,
   })
 }
+
+export type AnalyticsRange = '7d' | '30d' | '90d'
+
+export interface GrowthPoint {
+  label: string
+  newUsers: number
+  activeUsers: number
+  cumulative: number
+}
+
+export interface SegmentStat {
+  name: string
+  value: number
+  share: number
+}
+
+export interface FunnelStep {
+  step: string
+  count: number
+  percent: number
+}
+
+export interface UserAnalyticsOverviewData {
+  range: AnalyticsRange
+  summary: {
+    totalUsers: number
+    newUsersInRange: number
+    growthPct: number
+    activeUsersInRange: number
+    activeUserRate: number
+    phoneVerifiedCount: number
+    phoneVerificationRate: number
+  }
+  growthSeries: GrowthPoint[]
+  registrationMethods: SegmentStat[]
+  themePreferences: SegmentStat[]
+  funnel: FunnelStep[]
+}
+
+export interface CountryStat {
+  country: string
+  code: string
+  users: number
+  share: number
+  activeRate: number
+}
+
+export interface CityStat {
+  city: string
+  country: string
+  code: string
+  users: number
+  share: number
+}
+
+export interface UserAnalyticsGeographyData {
+  totalTrackedUsers: number
+  countries: CountryStat[]
+  cities: CityStat[]
+}
+
+export interface HourlySignupStat {
+  hour: string
+  signups: number
+}
+
+export interface WeekdayStat {
+  day: string
+  signups: number
+  active: number
+}
+
+export interface RetentionRow {
+  cohort: string
+  users: number
+  d1: number | null
+  d3: number | null
+  d7: number | null
+  d14: number | null
+  d30: number | null
+}
+
+export interface UserAnalyticsActivityData {
+  range: AnalyticsRange
+  peakHour: HourlySignupStat
+  hourlySignups: HourlySignupStat[]
+  weekdayActivity: WeekdayStat[]
+  devices: SegmentStat[]
+  operatingSystems: SegmentStat[]
+  retentionCohorts: RetentionRow[]
+}
+
+export function getUserAnalyticsOverviewApi(range: AnalyticsRange): Promise<UserAnalyticsOverviewData> {
+  return apiRequest<UserAnalyticsOverviewData>('/admin/users/analytics/overview', {
+    method: 'GET',
+    query: { range },
+  })
+}
+
+export function getUserAnalyticsGeographyApi(country = 'ALL'): Promise<UserAnalyticsGeographyData> {
+  return apiRequest<UserAnalyticsGeographyData>('/admin/users/analytics/geography', {
+    method: 'GET',
+    query: { country },
+  })
+}
+
+export function getUserAnalyticsActivityApi(range: AnalyticsRange): Promise<UserAnalyticsActivityData> {
+  return apiRequest<UserAnalyticsActivityData>('/admin/users/analytics/activity', {
+    method: 'GET',
+    query: { range },
+  })
+}
