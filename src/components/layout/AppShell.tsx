@@ -116,7 +116,7 @@ export function AppShell() {
           aria-label="Go to Dashboard"
           onClick={() => setMobileOpen(false)}
         >
-          <div className="brand-mark">SR</div>
+          <div className="brand-mark">SR666</div>
           <div className="brand-copy">
             <div className="brand-title">SR666 Admin</div>
             <div className="brand-sub">Operations Console</div>

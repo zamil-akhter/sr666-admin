@@ -84,7 +84,7 @@ export function LoginPage() {
       <section className="login-panel">
         <div className="card login-card">
           <div className="row-flex" style={{ marginBottom: 18 }}>
-            <div className="brand-mark">SR</div>
+            <div className="brand-mark">SR666</div>
             <div>
               <h2 style={{ fontSize: 20, fontWeight: 700 }}>Admin Sign In</h2>
               <p className="cell-secondary">Authenticate with your administrator account</p>
