@@ -91,7 +91,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
   {
     title: 'System & Audit',
     items: [
-      { label: 'Audit Logs', path: ROUTES.AUDIT_LOGS, icon: 'ClipboardList' },
+      { label: 'Audit Logs', path: ROUTES.AUDIT_LOGS, icon: 'ClipboardList', live: true },
       { label: 'OTP Logs', path: ROUTES.OTP_LOGS, icon: 'KeyRound' },
     ],
   },

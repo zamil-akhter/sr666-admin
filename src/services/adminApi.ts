@@ -891,3 +891,69 @@ export function deleteAdminSecurityQuestionApi(id: string): Promise<{ id: string
     method: 'DELETE',
   })
 }
+
+export interface AdminAuditLogItem {
+  id: string
+  actorId: string
+  actorLabel: string
+  actorEmail?: string
+  actorRole: Role
+  action: string
+  targetType: string
+  targetId?: string
+  before?: Record<string, unknown>
+  after?: Record<string, unknown>
+  ipAddress?: string
+  userAgent?: string
+  createdAt?: string
+}
+
+export interface AdminAuditLogSummary {
+  totalLogs: number
+  todayLogs: number
+  last7DaysLogs: number
+  uniqueActors: number
+  actions: string[]
+  targetTypes: string[]
+}
+
+export interface GetAdminAuditLogsParams {
+  cursor?: string | null
+  limit?: number
+  action?: string
+  targetType?: string
+  actorRole?: Role | ''
+  from?: string
+  to?: string
+  search?: string
+}
+
+export function getAdminAuditLogSummaryApi(): Promise<AdminAuditLogSummary> {
+  return apiRequest<AdminAuditLogSummary>('/admin/audit-logs/summary', {
+    method: 'GET',
+  })
+}
+
+export function getAdminAuditLogsApi(
+  params: GetAdminAuditLogsParams = {},
+): Promise<PaginatedResult<AdminAuditLogItem>> {
+  return apiRequest<PaginatedResult<AdminAuditLogItem>>('/admin/audit-logs', {
+    method: 'GET',
+    query: {
+      cursor: params.cursor || undefined,
+      limit: params.limit ?? 25,
+      action: params.action?.trim() || undefined,
+      targetType: params.targetType?.trim() || undefined,
+      actorRole: params.actorRole || undefined,
+      from: params.from || undefined,
+      to: params.to || undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function getAdminAuditLogByIdApi(id: string): Promise<AdminAuditLogItem> {
+  return apiRequest<AdminAuditLogItem>(`/admin/audit-logs/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+}
