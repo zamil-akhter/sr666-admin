@@ -220,8 +220,12 @@
   flex-shrink: 0;
 }
 
-.mobile-menu-btn {
+.btn.mobile-menu-btn {
   display: none;
+}
+
+.btn.desktop-collapse-btn {
+  display: inline-flex;
 }
 
 .admin-chip {
@@ -290,11 +294,11 @@
     z-index: 55;
   }
 
-  .desktop-collapse-btn {
+  .btn.desktop-collapse-btn {
     display: none;
   }
 
-  .mobile-menu-btn {
+  .btn.mobile-menu-btn {
     display: inline-flex;
   }
 
