@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -34,6 +34,10 @@ import { getAdminUserDetailApi, resolveAdminAssetUrl, type AdminUserAuditLogItem
 import { FeedbackAttachmentKind } from '@/types/enums'
 import './UserDetailPage.css'
 
+const SECTION_IDS = ['sec-overview', 'sec-finance', 'sec-ledger', 'sec-sessions', 'sec-security', 'sec-social', 'sec-audit'] as const
+
+type SectionId = (typeof SECTION_IDS)[number]
+
 export function UserDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [data, setData] = useState<AdminUserDetailData | null>(null)
@@ -42,6 +46,9 @@ export function UserDetailPage() {
   const [previewSrc, setPreviewSrc] = useState<string | null>(null)
   const [diffLog, setDiffLog] = useState<AdminUserAuditLogItem | null>(null)
   const [loadedAt, setLoadedAt] = useState(0)
+  const [activeSection, setActiveSection] = useState<SectionId>('sec-overview')
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const pillRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
 
   const loadDetail = useCallback(async () => {
     if (!id) return
@@ -86,6 +93,52 @@ export function UserDetailPage() {
       if (ok) toast.success(`${label} copied`)
       else toast.error(`Could not copy ${label}`)
     })
+  }
+
+  useEffect(() => {
+    if (!data) return
+
+    const handleScroll = () => {
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0
+      setScrollProgress(pct)
+
+      // Activate the last section when user reaches the very bottom of the page.
+      if (docHeight > 0 && scrollTop >= docHeight - 24) {
+        setActiveSection(SECTION_IDS[SECTION_IDS.length - 1])
+        return
+      }
+
+      const threshold = 185
+      let current: SectionId = SECTION_IDS[0]
+      for (const sectionId of SECTION_IDS) {
+        const el = document.getElementById(sectionId)
+        if (!el) continue
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = sectionId
+        }
+      }
+      setActiveSection(current)
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [data])
+
+  useEffect(() => {
+    const activePill = pillRefs.current[activeSection]
+    activePill?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+  }, [activeSection])
+
+  const jumpToSection = (sectionId: SectionId) => {
+    setActiveSection(sectionId)
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   if (loading) {
@@ -241,29 +294,51 @@ export function UserDetailPage() {
         </div>
       </div>
 
-      {/* Quick Jump Navigation Bar */}
+      {/* Quick Jump Navigation Bar with Scroll-Spy Highlight & Progress */}
       <nav className="ud-jump-bar" aria-label="User detail sections">
-        {[
-          { id: 'sec-overview', label: 'Overview' },
-          { id: 'sec-finance', label: 'Finance', count: counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount },
-          { id: 'sec-ledger', label: 'Ledger & Bets', count: counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount },
-          { id: 'sec-sessions', label: 'Sessions', count: counts.activeSessions },
-          { id: 'sec-security', label: 'Security & OTP' },
-          { id: 'sec-social', label: 'Social & Feedback', count: counts.totalFeedbacks + counts.referralsCount },
-          { id: 'sec-audit', label: 'Audit Logs', count: counts.auditLogsCount },
-        ].map((item) => (
-          <a key={item.id} href={`#${item.id}`} className="ud-jump-pill">
-            <span>{item.label}</span>
-            {item.count !== undefined && <span className="tab-count">{item.count}</span>}
-          </a>
-        ))}
+        <div className="ud-jump-pills">
+          {(
+            [
+              { id: 'sec-overview', label: 'Overview' },
+              { id: 'sec-finance', label: 'Finance', count: counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount },
+              { id: 'sec-ledger', label: 'Ledger & Bets', count: counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount },
+              { id: 'sec-sessions', label: 'Sessions', count: counts.activeSessions },
+              { id: 'sec-security', label: 'Security & OTP' },
+              { id: 'sec-social', label: 'Social & Feedback', count: counts.totalFeedbacks + counts.referralsCount },
+              { id: 'sec-audit', label: 'Audit Logs', count: counts.auditLogsCount },
+            ] as { id: SectionId; label: string; count?: number }[]
+          ).map((item) => {
+            const isActive = activeSection === item.id
+            return (
+              <a
+                key={item.id}
+                ref={(el) => {
+                  pillRefs.current[item.id] = el
+                }}
+                href={`#${item.id}`}
+                aria-current={isActive ? 'location' : undefined}
+                data-active={isActive}
+                className={`ud-jump-pill ${isActive ? 'ud-jump-pill--active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  jumpToSection(item.id)
+                }}
+              >
+                <span>{item.label}</span>
+                {item.count !== undefined && <span className="tab-count">{item.count}</span>}
+              </a>
+            )
+          })}
+        </div>
+        <div className="ud-scroll-track" aria-hidden="true">
+          <div className="ud-scroll-fill" style={{ width: `${scrollProgress}%` }} />
+        </div>
       </nav>
 
-      {/* Complete Vertically Scrollable Details Card */}
-      <section className="card">
-        <div className="card-body stack-lg">
+      {/* Complete Vertically Scrollable Section Cards */}
+      <div className="ud-sections-stack">
           {/* OVERVIEW */}
-          <div id="sec-overview" className="ud-section stack-lg">
+          <div id="sec-overview" className={`ud-section stack-lg ${activeSection === 'sec-overview' ? 'ud-section--active' : ''}`}>
               <div className="ud-section-head">
                 <h2 className="card-title">Overview</h2>
                 <Badge tone="neutral">Profile & Social</Badge>
@@ -380,11 +455,10 @@ export function UserDetailPage() {
                 </div>
               </div>
               </div>
+          </div>
 
-              <div className="ud-section-divider" />
-
-              {/* FINANCE: Wallet + Deposits + Withdrawals + Bank Accounts */}
-              <div id="sec-finance" className="ud-section stack-lg">
+          {/* FINANCE: Wallet + Deposits + Withdrawals + Bank Accounts */}
+              <div id="sec-finance" className={`ud-section stack-lg ${activeSection === 'sec-finance' ? 'ud-section--active' : ''}`}>
                 <div className="ud-section-head">
                   <h2 className="card-title">Finance</h2>
                   <Badge tone="accent">{counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount} records</Badge>
@@ -518,10 +592,8 @@ export function UserDetailPage() {
               </div>
               </div>
 
-              <div className="ud-section-divider" />
-
               {/* LEDGER & BETS */}
-              <div id="sec-ledger" className="ud-section stack-lg">
+              <div id="sec-ledger" className={`ud-section stack-lg ${activeSection === 'sec-ledger' ? 'ud-section--active' : ''}`}>
                 <div className="ud-section-head">
                   <h2 className="card-title">Ledger & Bets</h2>
                   <Badge tone="neutral">{counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount} records</Badge>
@@ -604,12 +676,9 @@ export function UserDetailPage() {
                 </div>
               </div>
               </div>
-          </div>
-
-          <div className="ud-section-divider" />
 
           {/* SESSIONS (Full Device Metadata) */}
-          <div id="sec-sessions" className="ud-section stack-md">
+          <div id="sec-sessions" className={`ud-section stack-md ${activeSection === 'sec-sessions' ? 'ud-section--active' : ''}`}>
             <div className="ud-section-head">
               <h2 className="card-title">Sessions</h2>
               <Badge tone="accent">{counts.activeSessions} active / {counts.totalSessions} total</Badge>
@@ -779,10 +848,8 @@ export function UserDetailPage() {
             )}
           </div>
 
-          <div className="ud-section-divider" />
-
           {/* SECURITY & OTP */}
-          <div id="sec-security" className="ud-section stack-lg">
+          <div id="sec-security" className={`ud-section stack-lg ${activeSection === 'sec-security' ? 'ud-section--active' : ''}`}>
             <div className="ud-section-head">
               <h2 className="card-title">Security & OTP</h2>
               <Badge tone="neutral">Safe Status Flags</Badge>
@@ -852,10 +919,8 @@ export function UserDetailPage() {
               </div>
             </div>
 
-          <div className="ud-section-divider" />
-
           {/* SOCIAL, REFERRALS, FAVORITES, MESSAGES & FEEDBACKS */}
-          <div id="sec-social" className="ud-section stack-lg">
+          <div id="sec-social" className={`ud-section stack-lg ${activeSection === 'sec-social' ? 'ud-section--active' : ''}`}>
             <div className="ud-section-head">
               <h2 className="card-title">Social & Feedback</h2>
               <Badge tone="neutral">{counts.totalFeedbacks + counts.referralsCount} records</Badge>
@@ -967,10 +1032,8 @@ export function UserDetailPage() {
               </div>
             </div>
 
-          <div className="ud-section-divider" />
-
           {/* AUDIT LOGS */}
-          <div id="sec-audit" className="ud-section stack-sm">
+          <div id="sec-audit" className={`ud-section stack-sm ${activeSection === 'sec-audit' ? 'ud-section--active' : ''}`}>
             <div className="ud-section-head">
               <h2 className="card-title">Audit Logs</h2>
               <Badge tone="neutral">{counts.auditLogsCount} records</Badge>
@@ -1001,8 +1064,7 @@ export function UserDetailPage() {
                 </table>
               </div>
             </div>
-        </div>
-      </section>
+      </div>
 
       <ImagePreviewModal open={Boolean(previewSrc)} src={previewSrc} title="Attachment Preview" onClose={() => setPreviewSrc(null)} />
 
