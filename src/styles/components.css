@@ -406,6 +406,31 @@
   background: var(--surface-hover);
 }
 
+.data-table--striped tbody tr:nth-child(odd) td {
+  background: var(--surface);
+}
+
+.data-table--striped tbody tr:nth-child(even) td {
+  background: var(--surface-subtle);
+}
+
+.data-table--striped tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+.data-table tbody tr.row-admin-pinned td {
+  background: color-mix(in srgb, var(--brand-highlight) 20%, var(--surface));
+  border-bottom-color: var(--accent-border);
+}
+
+.data-table tbody tr.row-admin-pinned td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.data-table tbody tr.row-admin-pinned:hover td {
+  background: color-mix(in srgb, var(--brand-highlight) 28%, var(--surface));
+}
+
 .cell-primary {
   font-weight: 600;
   color: var(--text);

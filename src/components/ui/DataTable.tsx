@@ -17,6 +17,8 @@ interface DataTableProps<T> {
   emptyTitle?: string
   emptyDescription?: string
   onRowClick?: (row: T) => void
+  getRowClassName?: (row: T, index: number) => string | undefined
+  striped?: boolean
   footer?: ReactNode
 }
 
@@ -28,12 +30,14 @@ export function DataTable<T>({
   emptyTitle = 'No records found',
   emptyDescription = 'Try adjusting your search or filter criteria.',
   onRowClick,
+  getRowClassName,
+  striped = false,
   footer,
 }: DataTableProps<T>) {
   return (
     <>
       <div className="table-wrap">
-        <table className="data-table">
+        <table className={striped ? 'data-table data-table--striped' : 'data-table'}>
           <thead>
             <tr>
               {columns.map((col) => (
@@ -65,10 +69,17 @@ export function DataTable<T>({
                 </td>
               </tr>
             ) : (
-              rows.map((row) => (
+              rows.map((row, index) => {
+                const classes = [
+                  onRowClick ? 'clickable' : '',
+                  getRowClassName?.(row, index) ?? '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')
+                return (
                 <tr
                   key={getRowKey(row)}
-                  className={onRowClick ? 'clickable' : undefined}
+                  className={classes || undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                 >
                   {columns.map((col) => (
@@ -77,7 +88,8 @@ export function DataTable<T>({
                     </td>
                   ))}
                 </tr>
-              ))
+                )
+              })
             )}
           </tbody>
         </table>

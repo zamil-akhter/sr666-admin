@@ -19,6 +19,14 @@ import type { AdminUser, UserSecurityStatus, UserSessionItem } from '@/types/mod
 
 type DrawerTab = 'profile' | 'sessions' | 'security'
 
+function sortAdminFirst(list: AdminUser[]): AdminUser[] {
+  return [...list].sort((a, b) => {
+    const aAdmin = a.role === Role.ADMIN ? 0 : 1
+    const bAdmin = b.role === Role.ADMIN ? 0 : 1
+    return aAdmin - bAdmin
+  })
+}
+
 export function UsersPage() {
   const { recordAudit } = useAdminData()
 
@@ -67,7 +75,7 @@ export function UsersPage() {
         registerAs: registerFilter,
         role: roleFilter,
       })
-      setUsers(res.items)
+      setUsers(sortAdminFirst(res.items))
       setNextCursor(res.pagination.nextCursor)
       setHasNextPage(res.pagination.hasNextPage)
     } catch (err) {
@@ -90,7 +98,7 @@ export function UsersPage() {
     })
       .then((res) => {
         if (cancelled) return
-        setUsers(res.items)
+        setUsers(sortAdminFirst(res.items))
         setNextCursor(res.pagination.nextCursor)
         setHasNextPage(res.pagination.hasNextPage)
         setLoading(false)
@@ -285,6 +293,8 @@ export function UsersPage() {
           rows={users}
           getRowKey={(u) => u.id}
           loading={loading}
+          striped
+          getRowClassName={(u) => (u.role === Role.ADMIN ? 'row-admin-pinned' : undefined)}
           onRowClick={openUser}
           emptyTitle="No matching users"
           emptyDescription="Try clearing filters or searching a different keyword."
