@@ -18,6 +18,7 @@ import {
 } from 'recharts'
 import { Activity, Clock, Download, Globe2, MapPin, RefreshCw, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { AnimatedBar } from '@/components/ui/AnimatedBar'
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -455,7 +456,7 @@ export function UserAnalyticsPage() {
                     </div>
                   </div>
                   <div className="ua-meter-track">
-                    <div className="ua-meter-fill" style={{ width: `${Math.min(100, city.share)}%` }} />
+                    <AnimatedBar percent={city.share} />
                   </div>
                 </div>
               ))
@@ -525,9 +526,9 @@ export function UserAnalyticsPage() {
                   {idx + 1}. {stage.step}
                 </span>
                 <div className="ua-meter-track" style={{ height: 12 }}>
-                  <div
+                  <AnimatedBar
+                    percent={stage.percent}
                     className={`ua-meter-fill ${idx === 0 || idx === arr.length - 1 ? 'ua-meter-fill--highlight' : ''}`}
-                    style={{ width: `${stage.percent}%` }}
                   />
                 </div>
                 <div style={{ textAlign: 'right', fontSize: 13 }}>
@@ -636,7 +637,7 @@ export function UserAnalyticsPage() {
                       </span>
                     </div>
                     <div className="ua-meter-track">
-                      <div className="ua-meter-fill" style={{ width: `${Math.min(100, item.share)}%` }} />
+                      <AnimatedBar percent={item.share} />
                     </div>
                   </div>
                 ))
