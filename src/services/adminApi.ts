@@ -245,11 +245,18 @@ export interface AdminUserSessionSummary {
   browserVersion?: string
   operatingSystem?: string
   osVersion?: string
+  userAgent?: string
+  screenResolution?: string
+  language?: string
+  timezone?: string
+  connectionType?: string
   ipAddress?: string
   country?: string
   countryCode?: string
   state?: string
   city?: string
+  latitude?: number
+  longitude?: number
   loginAt: string
   lastActiveAt: string
   expiresAt: string
@@ -262,6 +269,7 @@ export interface AdminUserSecuritySummary {
   isWithdrawalPasswordSet: boolean
   totpEnabled: boolean
   hasSecurityQuestion: boolean
+  securityQuestionText?: string
   failedLoginAttempts: number
   lockedUntil?: string | null
   passwordChangedAt?: string
@@ -286,9 +294,136 @@ export interface AdminUserRecentFeedback {
   id: string
   type: string
   content: string
+  attachments: AdminFeedbackAttachment[]
   status: FeedbackStatus
   rewardAmount: string
   isRewardClaimed: boolean
+  adminNote?: string
+  createdAt?: string
+}
+
+export interface AdminUserDepositItem {
+  id: string
+  orderNo: string
+  amount: string
+  bonusAmount: string
+  paymentMethod: string
+  gatewayOrderId?: string
+  proofImageUrl?: string
+  status: string
+  rejectionReason?: string
+  reviewedAt?: string
+  createdAt?: string
+}
+
+export interface AdminUserWithdrawalItem {
+  id: string
+  orderNo: string
+  amount: string
+  fee: string
+  netAmount: string
+  status: string
+  payoutRef?: string
+  rejectionReason?: string
+  reviewedAt?: string
+  createdAt?: string
+}
+
+export interface AdminUserBankItem {
+  id: string
+  methodType: string
+  accountTitle: string
+  accountNumber: string
+  bankName?: string
+  ifscOrBranchCode?: string
+  isDefault: boolean
+  isVerified: boolean
+  createdAt?: string
+}
+
+export interface AdminUserTransactionItem {
+  id: string
+  referenceId: string
+  type: string
+  direction: string
+  amount: string
+  balanceBefore: string
+  balanceAfter: string
+  status: string
+  remark?: string
+  createdAt?: string
+}
+
+export interface AdminUserGameBetItem {
+  id: string
+  roundId: string
+  gameTitle: string
+  betAmount: string
+  validBetAmount: string
+  winAmount: string
+  netProfit: string
+  status: string
+  settledAt?: string
+  createdAt?: string
+}
+
+export interface AdminUserReferralItem {
+  id: string
+  userId: string
+  userLabel: string
+  inviteCodeUsed: string
+  tierLevel: number
+  totalSubordinateDeposit: string
+  totalSubordinateBet: string
+  commissionEarned: string
+  createdAt?: string
+}
+
+export interface AdminUserPromoClaimItem {
+  id: string
+  promotionTitle: string
+  amount: string
+  status: string
+  claimedAt?: string
+}
+
+export interface AdminUserFavoriteGameItem {
+  id: string
+  gameId: string
+  title: string
+  gameCode: string
+  provider: string
+  createdAt?: string
+}
+
+export interface AdminUserMessageReadItem {
+  id: string
+  messageId: string
+  title: string
+  type: string
+  readAt: string
+}
+
+export interface AdminUserAuditLogItem {
+  id: string
+  actorRole: string
+  action: string
+  targetType?: string
+  before?: Record<string, unknown>
+  after?: Record<string, unknown>
+  ipAddress?: string
+  createdAt?: string
+}
+
+export interface AdminUserOtpLogItem {
+  id: string
+  target: string
+  channel: string
+  purpose: string
+  attempts: number
+  expiresAt: string
+  verifiedAt?: string
+  ipAddress?: string
   createdAt?: string
 }
 
@@ -298,6 +433,18 @@ export interface AdminUserDetailData {
   security: AdminUserSecuritySummary
   wallet: AdminUserWalletSummary
   recentFeedbacks: AdminUserRecentFeedback[]
+  deposits: AdminUserDepositItem[]
+  withdrawals: AdminUserWithdrawalItem[]
+  bankAccounts: AdminUserBankItem[]
+  transactions: AdminUserTransactionItem[]
+  gameBets: AdminUserGameBetItem[]
+  referredBy: AdminUserReferralItem | null
+  referrals: AdminUserReferralItem[]
+  promoClaims: AdminUserPromoClaimItem[]
+  favoriteGames: AdminUserFavoriteGameItem[]
+  readMessages: AdminUserMessageReadItem[]
+  auditLogs: AdminUserAuditLogItem[]
+  otpLogs: AdminUserOtpLogItem[]
   counts: {
     totalSessions: number
     activeSessions: number
@@ -306,8 +453,13 @@ export interface AdminUserDetailData {
     depositsCount: number
     withdrawalsCount: number
     bankAccountsCount: number
+    transactionsCount: number
     referralsCount: number
     gameBetsCount: number
+    promoClaimsCount: number
+    favoriteGamesCount: number
+    readMessagesCount: number
+    auditLogsCount: number
   }
 }
 
