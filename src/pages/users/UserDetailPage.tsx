@@ -21,7 +21,6 @@ import {
 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
-import { Tabs } from '@/components/ui/Controls'
 import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
 import { Modal } from '@/components/ui/Modal'
 import { UserLink } from '@/components/ui/UserLink'
@@ -31,14 +30,11 @@ import { getAdminUserDetailApi, resolveAdminAssetUrl, type AdminUserAuditLogItem
 import { FeedbackAttachmentKind } from '@/types/enums'
 import './UserDetailPage.css'
 
-type DetailTab = 'overview' | 'finance' | 'ledger' | 'sessions' | 'security' | 'social' | 'audit'
-
 export function UserDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [data, setData] = useState<AdminUserDetailData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<DetailTab>('overview')
   const [previewSrc, setPreviewSrc] = useState<string | null>(null)
   const [diffLog, setDiffLog] = useState<AdminUserAuditLogItem | null>(null)
   const [loadedAt, setLoadedAt] = useState(0)
@@ -239,28 +235,34 @@ export function UserDetailPage() {
         </div>
       </div>
 
-      {/* Main Tabbed Details Card */}
-      <section className="card">
-        <div style={{ padding: '0 20px' }}>
-          <Tabs<DetailTab>
-            active={tab}
-            onChange={setTab}
-            items={[
-              { value: 'overview', label: 'Overview' },
-              { value: 'finance', label: 'Finance', count: counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount },
-              { value: 'ledger', label: 'Ledger & Bets', count: counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount },
-              { value: 'sessions', label: 'Sessions', count: counts.activeSessions },
-              { value: 'security', label: 'Security & OTP' },
-              { value: 'social', label: 'Social & Feedback', count: counts.totalFeedbacks + counts.referralsCount },
-              { value: 'audit', label: 'Audit Logs', count: counts.auditLogsCount },
-            ]}
-          />
-        </div>
+      {/* Quick Jump Navigation Bar */}
+      <nav className="ud-jump-bar" aria-label="User detail sections">
+        {[
+          { id: 'sec-overview', label: 'Overview' },
+          { id: 'sec-finance', label: 'Finance', count: counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount },
+          { id: 'sec-ledger', label: 'Ledger & Bets', count: counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount },
+          { id: 'sec-sessions', label: 'Sessions', count: counts.activeSessions },
+          { id: 'sec-security', label: 'Security & OTP' },
+          { id: 'sec-social', label: 'Social & Feedback', count: counts.totalFeedbacks + counts.referralsCount },
+          { id: 'sec-audit', label: 'Audit Logs', count: counts.auditLogsCount },
+        ].map((item) => (
+          <a key={item.id} href={`#${item.id}`} className="ud-jump-pill">
+            <span>{item.label}</span>
+            {item.count !== undefined && <span className="tab-count">{item.count}</span>}
+          </a>
+        ))}
+      </nav>
 
-        <div className="card-body">
+      {/* Complete Vertically Scrollable Details Card */}
+      <section className="card">
+        <div className="card-body stack-lg">
           {/* OVERVIEW */}
-          {tab === 'overview' && (
-            <div className="grid-2">
+          <div id="sec-overview" className="ud-section stack-lg">
+              <div className="ud-section-head">
+                <h2 className="card-title">Overview</h2>
+                <Badge tone="neutral">Profile & Social</Badge>
+              </div>
+              <div className="grid-2">
               <div className="stack-md">
                 <h2 className="card-title">Profile Information</h2>
                 <div className="info-grid">
@@ -345,12 +347,16 @@ export function UserDetailPage() {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+              </div>
 
-          {/* FINANCE: Wallet + Deposits + Withdrawals + Bank Accounts */}
-          {tab === 'finance' && (
-            <div className="stack-lg">
+              <div className="ud-section-divider" />
+
+              {/* FINANCE: Wallet + Deposits + Withdrawals + Bank Accounts */}
+              <div id="sec-finance" className="ud-section stack-lg">
+                <div className="ud-section-head">
+                  <h2 className="card-title">Finance</h2>
+                  <Badge tone="accent">{counts.depositsCount + counts.withdrawalsCount + counts.bankAccountsCount} records</Badge>
+                </div>
               <div className="grid-2">
                 <div className="stack-sm">
                   <div className="row-flex">
@@ -478,12 +484,16 @@ export function UserDetailPage() {
                   </table>
                 </div>
               </div>
-            </div>
-          )}
+              </div>
 
-          {/* LEDGER & BETS */}
-          {tab === 'ledger' && (
-            <div className="stack-lg">
+              <div className="ud-section-divider" />
+
+              {/* LEDGER & BETS */}
+              <div id="sec-ledger" className="ud-section stack-lg">
+                <div className="ud-section-head">
+                  <h2 className="card-title">Ledger & Bets</h2>
+                  <Badge tone="neutral">{counts.transactionsCount + counts.gameBetsCount + counts.promoClaimsCount} records</Badge>
+                </div>
               <div className="stack-sm">
                 <h2 className="card-title">Transactions Ledger ({transactions.length})</h2>
                 <div className="table-wrap">
@@ -561,15 +571,20 @@ export function UserDetailPage() {
                   </table>
                 </div>
               </div>
-            </div>
-          )}
+              </div>
+          </div>
+
+          <div className="ud-section-divider" />
 
           {/* SESSIONS (Full Device Metadata) */}
-          {tab === 'sessions' && (
-            <div className="stack-md">
-              <p className="text-muted" style={{ fontSize: 13 }}>
-                Active sessions are pinned above inactive/revoked sessions.
-              </p>
+          <div id="sec-sessions" className="ud-section stack-md">
+            <div className="ud-section-head">
+              <h2 className="card-title">Sessions</h2>
+              <Badge tone="accent">{counts.activeSessions} active / {counts.totalSessions} total</Badge>
+            </div>
+            <p className="text-muted" style={{ fontSize: 13 }}>
+              Active sessions are pinned above inactive/revoked sessions.
+            </p>
               {sessions.length === 0 ? (
                 <div className="empty-state">
                   <Smartphone size={28} />
@@ -612,12 +627,16 @@ export function UserDetailPage() {
                 ))
               )}
             </div>
-          )}
+
+          <div className="ud-section-divider" />
 
           {/* SECURITY & OTP */}
-          {tab === 'security' && (
-            <div className="stack-lg">
-              <div className="notice-banner">
+          <div id="sec-security" className="ud-section stack-lg">
+            <div className="ud-section-head">
+              <h2 className="card-title">Security & OTP</h2>
+              <Badge tone="neutral">Safe Status Flags</Badge>
+            </div>
+            <div className="notice-banner">
                 <ShieldCheck size={16} />
                 <span>Password/PIN hashes, TOTP secrets, backup codes, refresh tokens, security answers, and raw OTP codes stay masked for safety.</span>
               </div>
@@ -681,12 +700,16 @@ export function UserDetailPage() {
                 </div>
               </div>
             </div>
-          )}
+
+          <div className="ud-section-divider" />
 
           {/* SOCIAL, REFERRALS, FAVORITES, MESSAGES & FEEDBACKS */}
-          {tab === 'social' && (
-            <div className="stack-lg">
-              <div className="stack-sm">
+          <div id="sec-social" className="ud-section stack-lg">
+            <div className="ud-section-head">
+              <h2 className="card-title">Social & Feedback</h2>
+              <Badge tone="neutral">{counts.totalFeedbacks + counts.referralsCount} records</Badge>
+            </div>
+            <div className="stack-sm">
                 <h2 className="card-title">Referrals Invited ({referrals.length})</h2>
                 <div className="table-wrap">
                   <table className="data-table">
@@ -786,13 +809,16 @@ export function UserDetailPage() {
                 )}
               </div>
             </div>
-          )}
+
+          <div className="ud-section-divider" />
 
           {/* AUDIT LOGS */}
-          {tab === 'audit' && (
-            <div className="stack-sm">
-              <h2 className="card-title">Admin Audit Trail ({auditLogs.length})</h2>
-              <div className="table-wrap">
+          <div id="sec-audit" className="ud-section stack-sm">
+            <div className="ud-section-head">
+              <h2 className="card-title">Audit Logs</h2>
+              <Badge tone="neutral">{counts.auditLogsCount} records</Badge>
+            </div>
+            <div className="table-wrap">
                 <table className="data-table">
                   <thead>
                     <tr><th>Action</th><th>Actor Role</th><th>Target Type</th><th>IP</th><th>Time</th><th /></tr>
@@ -818,7 +844,6 @@ export function UserDetailPage() {
                 </table>
               </div>
             </div>
-          )}
         </div>
       </section>
 
