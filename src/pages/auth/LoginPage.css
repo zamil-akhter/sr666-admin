@@ -162,9 +162,20 @@
 @media (max-width: 900px) {
   .login-page {
     grid-template-columns: 1fr;
+    min-height: 100dvh;
   }
 
   .login-hero {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-panel {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 24px 20px;
   }
 }

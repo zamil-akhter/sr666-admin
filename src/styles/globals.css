@@ -166,6 +166,16 @@ code,
   }
 }
 
+@media (max-width: 640px) {
+  .stack-lg {
+    gap: 16px;
+  }
+
+  .row-between {
+    flex-wrap: wrap;
+  }
+}
+
 /* Circular reveal transition for theme switching */
 ::view-transition-old(root),
 ::view-transition-new(root) {

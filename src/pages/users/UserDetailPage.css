@@ -423,7 +423,13 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   padding: 10px 14px;
+}
+
+.ud-jump-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .ud-scroll-track {
@@ -488,12 +494,105 @@
 
 @media (max-width: 720px) {
   .ud-hero {
-    padding: 20px;
+    padding: 18px 16px;
+    gap: 14px;
   }
 
-  .ud-stat-strip,
+  .ud-hero-left {
+    gap: 14px;
+  }
+
+  .ud-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 20px;
+  }
+
+  .ud-name {
+    font-size: 20px;
+  }
+
+  .ud-hero-right {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .ud-hero-right > .btn {
+    flex: 1 1 auto;
+  }
+
+  .ud-stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ud-mini-stat {
+    padding: 12px 14px;
+  }
+
+  .ud-mini-val {
+    font-size: 17px;
+  }
+
+  .ud-section {
+    scroll-margin-top: 122px;
+    padding: 16px 14px;
+  }
+
+  .ud-section-head {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  .ud-jump-pills {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .ud-jump-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .ud-session-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .ud-session-panel {
+    padding: 10px 12px;
+  }
+
+  .ud-session-kv {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .ud-ua-box {
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .ud-social-grid,
   .ud-security-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ud-social-item {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .ud-jump-bar {
+    top: 58px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ud-stat-strip {
     grid-template-columns: 1fr;
   }
 }

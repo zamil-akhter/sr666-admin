@@ -192,8 +192,41 @@
 }
 
 @media (max-width: 640px) {
+  .ua-range-toggle {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ua-range-toggle::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ua-range-btn {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+
+  .ua-chart-box {
+    height: 240px;
+  }
+
+  .ua-chart-box-sm {
+    height: 200px;
+  }
+
+  .ua-city-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
   .ua-funnel-row {
     grid-template-columns: 1fr;
     gap: 6px;
+  }
+
+  .ua-insight-banner {
+    padding: 12px 14px;
+    font-size: 12.5px;
   }
 }

@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   ArrowDownToLine,
@@ -76,6 +76,20 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [mobileOpen])
+
   const toggleCollapse = () => {
     setCollapsed((prev) => {
       const next = !prev
@@ -149,8 +163,11 @@ export function AppShell() {
             >
               {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
-            <span className="text-muted" style={{ fontSize: 13 }}>
-              Admin <span style={{ margin: '0 4px' }}>/</span> <strong style={{ color: 'var(--text)' }}>{currentNav?.label ?? 'Console'}</strong>
+            <span className="topbar-breadcrumb text-muted">
+              <span className="topbar-breadcrumb-root">
+                Admin <span style={{ margin: '0 4px' }}>/</span>{' '}
+              </span>
+              <strong className="topbar-breadcrumb-current">{currentNav?.label ?? 'Console'}</strong>
             </span>
           </div>
 
