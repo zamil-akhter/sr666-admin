@@ -18,10 +18,11 @@ import {
 } from 'recharts'
 import { Activity, Clock, Download, Globe2, MapPin, RefreshCw, ShieldCheck, Smartphone, UserPlus, Users } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ROUTES } from '@/config/navigation'
-import { exportToCsv, formatNumber } from '@/lib/format'
+import { exportToCsv } from '@/lib/format'
 import {
   getUserAnalyticsActivityApi,
   getUserAnalyticsGeographyApi,
@@ -180,7 +181,9 @@ export function UserAnalyticsPage() {
               <Users size={17} />
             </span>
           </div>
-          <div className="kpi-value">{overview ? formatNumber(overview.summary.totalUsers) : '—'}</div>
+          <div className="kpi-value">
+            {overview ? <AnimatedNumber value={overview.summary.totalUsers} /> : '—'}
+          </div>
           <div className="kpi-meta">
             {overview ? `${overview.summary.growthPct >= 0 ? '+' : ''}${overview.summary.growthPct}% vs prior ${range.toUpperCase()}` : 'Loading...'}
           </div>
@@ -193,9 +196,17 @@ export function UserAnalyticsPage() {
               <UserPlus size={17} />
             </span>
           </div>
-          <div className="kpi-value">{overview ? formatNumber(overview.summary.newUsersInRange) : '—'}</div>
+          <div className="kpi-value">
+            {overview ? <AnimatedNumber value={overview.summary.newUsersInRange} /> : '—'}
+          </div>
           <div className="kpi-meta">
-            {peakHour ? `Peak arrival at ${peakHour.hour} (${peakHour.signups} users)` : 'Aggregating signup times...'}
+            {peakHour ? (
+              <>
+                Peak arrival at {peakHour.hour} (<AnimatedNumber value={peakHour.signups} /> users)
+              </>
+            ) : (
+              'Aggregating signup times...'
+            )}
           </div>
         </div>
 
@@ -206,9 +217,27 @@ export function UserAnalyticsPage() {
               <Activity size={17} />
             </span>
           </div>
-          <div className="kpi-value">{overview ? `${overview.summary.activeUserRate}%` : '—'}</div>
+          <div className="kpi-value">
+            {overview ? (
+              <AnimatedNumber
+                value={overview.summary.activeUserRate}
+                decimals={Number.isInteger(overview.summary.activeUserRate) ? 0 : 1}
+                suffix="%"
+              />
+            ) : (
+              '—'
+            )}
+          </div>
           <div className="kpi-meta">
-            {topCountry ? `Top region: ${topCountry.country} (${topCountry.share}%)` : `${overview?.summary.activeUsersInRange ?? 0} active users`}
+            {topCountry ? (
+              <>
+                Top region: {topCountry.country} (<AnimatedNumber value={topCountry.share} decimals={Number.isInteger(topCountry.share) ? 0 : 1} suffix="%" />)
+              </>
+            ) : (
+              <>
+                <AnimatedNumber value={overview?.summary.activeUsersInRange ?? 0} /> active users
+              </>
+            )}
           </div>
         </div>
 
@@ -219,9 +248,25 @@ export function UserAnalyticsPage() {
               <ShieldCheck size={17} />
             </span>
           </div>
-          <div className="kpi-value">{overview ? `${overview.summary.phoneVerificationRate}%` : '—'}</div>
+          <div className="kpi-value">
+            {overview ? (
+              <AnimatedNumber
+                value={overview.summary.phoneVerificationRate}
+                decimals={Number.isInteger(overview.summary.phoneVerificationRate) ? 0 : 1}
+                suffix="%"
+              />
+            ) : (
+              '—'
+            )}
+          </div>
           <div className="kpi-meta">
-            {overview ? `${formatNumber(overview.summary.phoneVerifiedCount)} of ${formatNumber(overview.summary.totalUsers)} verified` : 'Loading...'}
+            {overview ? (
+              <>
+                <AnimatedNumber value={overview.summary.phoneVerifiedCount} /> of <AnimatedNumber value={overview.summary.totalUsers} /> verified
+              </>
+            ) : (
+              'Loading...'
+            )}
           </div>
         </div>
       </div>
@@ -324,10 +369,16 @@ export function UserAnalyticsPage() {
                             <span className="cell-primary">{c.country}</span>
                           </div>
                         </td>
-                        <td>{formatNumber(c.users)}</td>
-                        <td>{c.share}%</td>
+                        <td>
+                          <AnimatedNumber value={c.users} />
+                        </td>
+                        <td>
+                          <AnimatedNumber value={c.share} decimals={Number.isInteger(c.share) ? 0 : 1} suffix="%" />
+                        </td>
                         <td style={{ textAlign: 'right' }}>
-                          <span className="ua-growth-pill">{c.activeRate}%</span>
+                          <span className="ua-growth-pill">
+                            <AnimatedNumber value={c.activeRate} decimals={Number.isInteger(c.activeRate) ? 0 : 1} suffix="%" />
+                          </span>
                         </td>
                       </tr>
                     ))
@@ -381,8 +432,12 @@ export function UserAnalyticsPage() {
                       </span>
                     </div>
                     <div className="row-flex">
-                      <strong>{formatNumber(city.users)}</strong>
-                      <span className="ua-growth-pill">{city.share}%</span>
+                      <strong>
+                        <AnimatedNumber value={city.users} />
+                      </strong>
+                      <span className="ua-growth-pill">
+                        <AnimatedNumber value={city.share} decimals={Number.isInteger(city.share) ? 0 : 1} suffix="%" />
+                      </span>
                     </div>
                   </div>
                   <div className="ua-meter-track">
@@ -462,7 +517,12 @@ export function UserAnalyticsPage() {
                   />
                 </div>
                 <div style={{ textAlign: 'right', fontSize: 13 }}>
-                  <strong>{formatNumber(stage.count)}</strong> <span className="text-muted">({stage.percent}%)</span>
+                  <strong>
+                    <AnimatedNumber value={stage.count} />
+                  </strong>{' '}
+                  <span className="text-muted">
+                    (<AnimatedNumber value={stage.percent} decimals={Number.isInteger(stage.percent) ? 0 : 1} suffix="%" />)
+                  </span>
                 </div>
               </div>
             ))}
@@ -506,7 +566,12 @@ export function UserAnalyticsPage() {
                     <span className="cell-primary">{item.name}</span>
                   </div>
                   <span>
-                    <strong>{formatNumber(item.value)}</strong> <span className="text-muted">({item.share}%)</span>
+                    <strong>
+                      <AnimatedNumber value={item.value} />
+                    </strong>{' '}
+                    <span className="text-muted">
+                      (<AnimatedNumber value={item.share} decimals={Number.isInteger(item.share) ? 0 : 1} suffix="%" />)
+                    </span>
                   </span>
                 </div>
               ))}
@@ -541,7 +606,12 @@ export function UserAnalyticsPage() {
                     <div className="ua-rank-top">
                       <span className="text-secondary">{item.name}</span>
                       <span>
-                        <strong>{item.share}%</strong> <span className="text-muted">({formatNumber(item.value)})</span>
+                        <strong>
+                          <AnimatedNumber value={item.share} decimals={Number.isInteger(item.share) ? 0 : 1} suffix="%" />
+                        </strong>{' '}
+                        <span className="text-muted">
+                          (<AnimatedNumber value={item.value} />)
+                        </span>
                       </span>
                     </div>
                     <div className="ua-meter-track">
@@ -580,10 +650,18 @@ export function UserAnalyticsPage() {
               {(activity?.retentionCohorts ?? []).map((row) => (
                 <tr key={row.cohort}>
                   <td className="cell-primary">{row.cohort}</td>
-                  <td>{formatNumber(row.users)}</td>
+                  <td>
+                    <AnimatedNumber value={row.users} />
+                  </td>
                   {[row.d1, row.d3, row.d7, row.d14, row.d30].map((val, i) => (
                     <td key={`${row.cohort}-${i}`} style={{ textAlign: 'center' }}>
-                      {val === null ? <span className="text-muted">—</span> : <span className={getCohortClass(val)}>{val}%</span>}
+                      {val === null ? (
+                        <span className="text-muted">—</span>
+                      ) : (
+                        <span className={getCohortClass(val)}>
+                          <AnimatedNumber value={val} decimals={Number.isInteger(val) ? 0 : 1} suffix="%" />
+                        </span>
+                      )}
                     </td>
                   ))}
                 </tr>

@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Badge } from '@/components/ui/Badge'
 import { Switch, Tabs, type TabOption } from '@/components/ui/Controls'
 import { ConfirmModal, Modal } from '@/components/ui/Modal'
@@ -313,7 +314,9 @@ export function FaqsPage() {
         <div className="faq-kpi-card">
           <div>
             <div className="faq-kpi-label">Admin FAQs</div>
-            <div className="faq-kpi-value">{stats.total}</div>
+            <div className="faq-kpi-value">
+              <AnimatedNumber value={stats.total} />
+            </div>
           </div>
           <span className="faq-kpi-icon">
             <CircleHelp size={18} />
@@ -323,7 +326,9 @@ export function FaqsPage() {
         <div className="faq-kpi-card">
           <div>
             <div className="faq-kpi-label">Visible on App</div>
-            <div className="faq-kpi-value">{stats.visible}</div>
+            <div className="faq-kpi-value">
+              <AnimatedNumber value={stats.visible} />
+            </div>
           </div>
           <span className="faq-kpi-icon">
             <Eye size={18} />
@@ -333,7 +338,9 @@ export function FaqsPage() {
         <div className="faq-kpi-card">
           <div>
             <div className="faq-kpi-label">Hidden</div>
-            <div className="faq-kpi-value">{stats.hidden}</div>
+            <div className="faq-kpi-value">
+              <AnimatedNumber value={stats.hidden} />
+            </div>
           </div>
           <span className="faq-kpi-icon faq-kpi-icon--hidden">
             <EyeOff size={18} />
@@ -343,7 +350,9 @@ export function FaqsPage() {
         <div className="faq-kpi-card">
           <div>
             <div className="faq-kpi-label">Categories Used</div>
-            <div className="faq-kpi-value">{stats.categoriesUsed}/4</div>
+            <div className="faq-kpi-value">
+              <AnimatedNumber value={stats.categoriesUsed} suffix="/4" />
+            </div>
           </div>
           <span className="faq-kpi-icon">
             <Layers size={18} />

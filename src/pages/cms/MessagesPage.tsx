@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CalendarClock, ChevronLeft, ChevronRight, Eye, Megaphone, Pencil, Pin, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Badge, StatusBadge } from '@/components/ui/Badge'
 import { Switch, Tabs } from '@/components/ui/Controls'
 import { DataTable, type TableColumn } from '@/components/ui/DataTable'
@@ -446,7 +447,9 @@ export function MessagesPage() {
               <Megaphone size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(stats.total)}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={stats.total} />
+          </div>
           <div className="kpi-meta">Current page view</div>
         </div>
         <div className="card kpi-card">
@@ -456,7 +459,9 @@ export function MessagesPage() {
               <Pin size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(stats.pinned)}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={stats.pinned} />
+          </div>
           <div className="kpi-meta">Shown at top of feeds</div>
         </div>
         <div className="card kpi-card">
@@ -466,7 +471,9 @@ export function MessagesPage() {
               <CalendarClock size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(stats.active)}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={stats.active} />
+          </div>
           <div className="kpi-meta">Visible within schedule</div>
         </div>
         <div className="card kpi-card">
@@ -476,7 +483,9 @@ export function MessagesPage() {
               <Eye size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatNumber(stats.reads)}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={stats.reads} />
+          </div>
           <div className="kpi-meta">Unique user read receipts</div>
         </div>
       </div>

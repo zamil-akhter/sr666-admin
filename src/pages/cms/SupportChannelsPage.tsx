@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { toast } from 'react-toastify'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Badge } from '@/components/ui/Badge'
 import { Switch, Tabs, type TabOption } from '@/components/ui/Controls'
 import { ConfirmModal, Modal } from '@/components/ui/Modal'
@@ -393,7 +394,9 @@ export function SupportChannelsPage() {
         <div className="sc-kpi-card">
           <div>
             <div className="sc-kpi-label">Total Channels</div>
-            <div className="sc-kpi-value">{stats.total}</div>
+            <div className="sc-kpi-value">
+              <AnimatedNumber value={stats.total} />
+            </div>
           </div>
           <span className="sc-kpi-icon">
             <Headset size={18} />
@@ -403,7 +406,9 @@ export function SupportChannelsPage() {
         <div className="sc-kpi-card">
           <div>
             <div className="sc-kpi-label">Online Now</div>
-            <div className="sc-kpi-value">{stats.online}</div>
+            <div className="sc-kpi-value">
+              <AnimatedNumber value={stats.online} />
+            </div>
           </div>
           <span className="sc-kpi-icon sc-kpi-icon--online">
             <Radio size={18} />
@@ -413,7 +418,9 @@ export function SupportChannelsPage() {
         <div className="sc-kpi-card">
           <div>
             <div className="sc-kpi-label">Visible on App</div>
-            <div className="sc-kpi-value">{stats.visible}</div>
+            <div className="sc-kpi-value">
+              <AnimatedNumber value={stats.visible} />
+            </div>
           </div>
           <span className="sc-kpi-icon">
             <Eye size={18} />
@@ -423,7 +430,9 @@ export function SupportChannelsPage() {
         <div className="sc-kpi-card">
           <div>
             <div className="sc-kpi-label">Hidden</div>
-            <div className="sc-kpi-value">{stats.hidden}</div>
+            <div className="sc-kpi-value">
+              <AnimatedNumber value={stats.hidden} />
+            </div>
           </div>
           <span className="sc-kpi-icon sc-kpi-icon--hidden">
             <EyeOff size={18} />

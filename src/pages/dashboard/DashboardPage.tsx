@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, MessageSquareHeart, TrendingUp, Users } from 'lucide-react'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusBadge } from '@/components/ui/Badge'
 import { UserLink } from '@/components/ui/UserLink'
@@ -57,7 +58,9 @@ export function DashboardPage() {
               <TrendingUp size={17} />
             </span>
           </div>
-          <div className="kpi-value">{formatCurrency(463000)}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={463000} formatter={(v) => formatCurrency(Math.round(v))} />
+          </div>
           <div className="kpi-meta">+18.4% vs previous week</div>
         </div>
 
@@ -68,7 +71,9 @@ export function DashboardPage() {
               <ArrowDownToLine size={17} />
             </span>
           </div>
-          <div className="kpi-value">{badgeCounts.pendingDeposits}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={badgeCounts.pendingDeposits} />
+          </div>
           <div className="kpi-meta">Requires proof verification</div>
         </Link>
 
@@ -79,7 +84,9 @@ export function DashboardPage() {
               <ArrowUpFromLine size={17} />
             </span>
           </div>
-          <div className="kpi-value">{badgeCounts.pendingWithdrawals}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={badgeCounts.pendingWithdrawals} />
+          </div>
           <div className="kpi-meta">Awaiting approval or payout ref</div>
         </Link>
 
@@ -90,7 +97,9 @@ export function DashboardPage() {
               <MessageSquareHeart size={17} />
             </span>
           </div>
-          <div className="kpi-value">{badgeCounts.pendingFeedbacks}</div>
+          <div className="kpi-value">
+            <AnimatedNumber value={badgeCounts.pendingFeedbacks} />
+          </div>
           <div className="kpi-meta">Pending reward evaluation</div>
         </Link>
       </div>
