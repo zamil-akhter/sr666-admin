@@ -9,6 +9,7 @@ import { ThemeProvider, useTheme } from '@/context/ThemeContext'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { BannersPage } from '@/pages/cms/BannersPage'
 import { FaqsPage } from '@/pages/cms/FaqsPage'
+import { FindUsLinksPage } from '@/pages/cms/FindUsLinksPage'
 import { MessagesPage } from '@/pages/cms/MessagesPage'
 import { SecurityQuestionsPage } from '@/pages/cms/SecurityQuestionsPage'
 import { SupportChannelsPage } from '@/pages/cms/SupportChannelsPage'
@@ -85,6 +86,7 @@ function AppRoutes() {
           <Route path={ROUTES.MESSAGES} element={<MessagesPage />} />
           <Route path={ROUTES.FAQS} element={<FaqsPage />} />
           <Route path={ROUTES.SUPPORT_CHANNELS} element={<SupportChannelsPage />} />
+          <Route path={ROUTES.FIND_US} element={<FindUsLinksPage />} />
           <Route path={ROUTES.SECURITY_QUESTIONS} element={<SecurityQuestionsPage />} />
 
           {/* System & Audit */}

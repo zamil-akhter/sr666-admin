@@ -1,6 +1,6 @@
 import { ENV } from '@/config/env'
 import { apiRequest } from '@/lib/apiClient'
-import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, RegisterAs, Role } from '@/types/enums'
+import type { FeedbackAttachmentKind, FeedbackStatus, FeedbackType, FindUsLinkType, RegisterAs, Role } from '@/types/enums'
 import type { AdminUser, PaginatedResult } from '@/types/models'
 
 export interface AdminLoginPayload {
@@ -471,5 +471,59 @@ export interface AdminUserDetailData {
 export function getAdminUserDetailApi(id: string): Promise<AdminUserDetailData> {
   return apiRequest<AdminUserDetailData>(`/admin/users/${encodeURIComponent(id)}`, {
     method: 'GET',
+  })
+}
+
+export interface AdminFindUsLinkItem {
+  id: string
+  type: FindUsLinkType
+  label: string
+  url: string
+  sortOrder: number
+  isActive: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface GetAdminFindUsLinksParams {
+  type?: FindUsLinkType | ''
+  search?: string
+}
+
+export interface SaveFindUsLinkPayload {
+  type: FindUsLinkType
+  label?: string
+  url: string
+  sortOrder: number
+  isActive: boolean
+}
+
+export function getAdminFindUsLinksApi(params: GetAdminFindUsLinksParams = {}): Promise<{ items: AdminFindUsLinkItem[] }> {
+  return apiRequest<{ items: AdminFindUsLinkItem[] }>('/admin/find-us', {
+    method: 'GET',
+    query: {
+      type: params.type || undefined,
+      search: params.search?.trim() || undefined,
+    },
+  })
+}
+
+export function createAdminFindUsLinkApi(payload: SaveFindUsLinkPayload): Promise<AdminFindUsLinkItem> {
+  return apiRequest<AdminFindUsLinkItem>('/admin/find-us', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateAdminFindUsLinkApi(id: string, payload: Partial<SaveFindUsLinkPayload>): Promise<AdminFindUsLinkItem> {
+  return apiRequest<AdminFindUsLinkItem>(`/admin/find-us/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  })
+}
+
+export function deleteAdminFindUsLinkApi(id: string): Promise<{ id: string }> {
+  return apiRequest<{ id: string }>(`/admin/find-us/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   })
 }

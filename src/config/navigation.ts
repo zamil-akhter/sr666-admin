@@ -8,6 +8,7 @@ export const ROUTES = {
   MESSAGES: '/messages',
   FAQS: '/faqs',
   SUPPORT_CHANNELS: '/support-channels',
+  FIND_US: '/find-us',
   SECURITY_QUESTIONS: '/security-questions',
   // Games & Promos
   GAME_CATEGORIES: '/game-categories',
@@ -83,6 +84,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
       { label: 'Messages Center', path: ROUTES.MESSAGES, icon: 'Megaphone' },
       { label: 'FAQs', path: ROUTES.FAQS, icon: 'CircleHelp' },
       { label: 'Support Channels', path: ROUTES.SUPPORT_CHANNELS, icon: 'Headset' },
+      { label: 'Find Us URLs', path: ROUTES.FIND_US, icon: 'Globe', live: true },
       { label: 'Security Questions', path: ROUTES.SECURITY_QUESTIONS, icon: 'ShieldQuestion' },
     ],
   },

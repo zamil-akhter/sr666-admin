@@ -202,3 +202,9 @@ export const FeedbackStatus = {
   REJECTED: 'REJECTED',
 } as const
 export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
+
+export const FindUsLinkType = {
+  OFFICIAL: 'OFFICIAL',
+  MIRROR: 'MIRROR',
+} as const
+export type FindUsLinkType = (typeof FindUsLinkType)[keyof typeof FindUsLinkType]
