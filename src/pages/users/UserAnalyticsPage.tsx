@@ -42,6 +42,20 @@ const TOOLTIP_STYLE = {
   color: 'var(--text)',
 }
 
+const DEVICE_LABELS: Record<string, string> = {
+  MOBILE: 'Mobile',
+  DESKTOP: 'Desktop',
+  TABLET: 'Tablet',
+  BOT: 'Bot',
+  UNKNOWN: 'Unknown',
+}
+
+function formatDeviceLabel(raw: string): string {
+  const upper = raw.trim().toUpperCase()
+  if (DEVICE_LABELS[upper]) return DEVICE_LABELS[upper]
+  return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase()
+}
+
 function getCohortClass(value: number | null): string {
   if (value === null) return ''
   if (value >= 65) return 'ua-cohort-cell ua-cohort-cell--high'
@@ -583,7 +597,12 @@ export function UserAnalyticsPage() {
       {/* Devices, OS & Preferences */}
       <div className="grid-3">
         {[
-          { title: 'Device Breakdown', subtitle: 'Detected from user_sessions', items: activity?.devices ?? [], icon: <Smartphone size={16} /> },
+          {
+            title: 'Device Breakdown',
+            subtitle: 'Detected from user_sessions',
+            items: (activity?.devices ?? []).map((d) => ({ ...d, name: formatDeviceLabel(d.name) })),
+            icon: <Smartphone size={16} />,
+          },
           { title: 'Operating System', subtitle: 'Client OS distribution', items: activity?.operatingSystems ?? [], icon: <Activity size={16} /> },
           { title: 'Theme Preferences', subtitle: 'User display mode choices', items: overview?.themePreferences ?? [], icon: <Users size={16} /> },
         ].map((card) => (
@@ -604,8 +623,10 @@ export function UserAnalyticsPage() {
                 card.items.map((item) => (
                   <div key={item.name} className="ua-rank-item">
                     <div className="ua-rank-top">
-                      <span className="text-secondary">{item.name}</span>
-                      <span>
+                      <span className="ua-rank-label text-secondary" title={item.name}>
+                        {item.name}
+                      </span>
+                      <span className="ua-rank-value">
                         <strong>
                           <AnimatedNumber value={item.share} decimals={Number.isInteger(item.share) ? 0 : 1} suffix="%" />
                         </strong>{' '}
@@ -615,7 +636,7 @@ export function UserAnalyticsPage() {
                       </span>
                     </div>
                     <div className="ua-meter-track">
-                      <div className="ua-meter-fill" style={{ width: `${item.share}%` }} />
+                      <div className="ua-meter-fill" style={{ width: `${Math.min(100, item.share)}%` }} />
                     </div>
                   </div>
                 ))
