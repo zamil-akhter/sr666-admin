@@ -1,0 +1,555 @@
+import {
+  BannerActionType,
+  Currency,
+  DepositStatus,
+  DeviceType,
+  FaqCategory,
+  FeedbackAttachmentKind,
+  FeedbackStatus,
+  FeedbackType,
+  GameBadge,
+  GameBetStatus,
+  MessageCenterType,
+  OtpChannel,
+  OtpPurpose,
+  PaymentMethod,
+  PromoClaimStatus,
+  PromotionRewardType,
+  PromotionTabType,
+  Role,
+  SupportPlatform,
+  TransactionDirection,
+  TransactionStatus,
+  TransactionType,
+  WithdrawalStatus,
+} from '@/types/enums'
+import type {
+  AuditLogItem,
+  BankAccountItem,
+  BannerItem,
+  CommissionRateItem,
+  DepositItem,
+  FaqItem,
+  GameBetItem,
+  GameCategoryItem,
+  GameItem,
+  MessageCenterItem,
+  OtpLogItem,
+  PromoClaimItem,
+  PromotionItem,
+  ReferralItem,
+  RewardFeedbackItem,
+  SecurityQuestionItem,
+  SupportChannelItem,
+  TransactionItem,
+  UserSecurityStatus,
+  UserSessionItem,
+  WalletItem,
+  WithdrawalItem,
+} from '@/types/models'
+
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString()
+const daysAgo = (d: number) => new Date(Date.now() - d * 86400_000).toISOString()
+const daysAhead = (d: number) => new Date(Date.now() + d * 86400_000).toISOString()
+
+export const INITIAL_SECURITY_QUESTIONS: SecurityQuestionItem[] = [
+  { id: 'sq_1', question: "What is your father's name?", sortOrder: 1, isActive: true, updatedAt: daysAgo(12) },
+  { id: 'sq_2', question: "What is your mother's name?", sortOrder: 2, isActive: true, updatedAt: daysAgo(12) },
+  { id: 'sq_3', question: 'What is your place of birth?', sortOrder: 3, isActive: true, updatedAt: daysAgo(12) },
+  { id: 'sq_4', question: 'What was the name of your first school?', sortOrder: 4, isActive: true, updatedAt: daysAgo(8) },
+  { id: 'sq_5', question: 'Who is your favorite sports player?', sortOrder: 5, isActive: false, updatedAt: daysAgo(4) },
+]
+
+export const INITIAL_BANNERS: BannerItem[] = [
+  {
+    id: 'bn_1',
+    title: 'Welcome Bonus Rs 7,777',
+    subtitle: 'Register & complete profile to claim your starter bonus',
+    imageUrl: 'https://placehold.co/960x320/0f766e/ffffff?text=Welcome+Bonus+Rs+7,777',
+    mobileImageUrl: 'https://placehold.co/640x320/0f766e/ffffff?text=Welcome+Bonus',
+    actionType: BannerActionType.PROMO,
+    actionValue: 'welcome-bonus-7777',
+    sortOrder: 1,
+    startsAt: daysAgo(10),
+    endsAt: daysAhead(30),
+    isActive: true,
+  },
+  {
+    id: 'bn_2',
+    title: 'Invite 1 Friend · Earn Rs 5,000',
+    subtitle: 'Unlimited multi-tier referral commission every day',
+    imageUrl: 'https://placehold.co/960x320/0e7490/ffffff?text=Invite+%26+Earn+Rs+5,000',
+    mobileImageUrl: 'https://placehold.co/640x320/0e7490/ffffff?text=Invite+%26+Earn',
+    actionType: BannerActionType.ROUTE,
+    actionValue: '/invite',
+    sortOrder: 2,
+    startsAt: daysAgo(5),
+    endsAt: daysAhead(60),
+    isActive: true,
+  },
+  {
+    id: 'bn_3',
+    title: 'Weekend VIP Cashback 3%',
+    subtitle: 'Automatic rebate credited every Monday at 06:00',
+    imageUrl: 'https://placehold.co/960x320/1e293b/5eead4?text=Weekend+VIP+Cashback',
+    actionType: BannerActionType.PROMO,
+    actionValue: 'vip-cashback-3',
+    sortOrder: 3,
+    isActive: false,
+  },
+]
+
+export const INITIAL_MESSAGES: MessageCenterItem[] = [
+  {
+    id: 'msg_1',
+    type: MessageCenterType.MARQUEE,
+    title: 'Instant Withdrawal Maintenance Notice',
+    body: 'EasyPaisa and JazzCash withdrawals are running at full speed. Enjoy payouts under 5 minutes!',
+    isPinned: true,
+    isActive: true,
+    startsAt: daysAgo(3),
+    endsAt: daysAhead(14),
+    createdBy: 'Admin',
+    createdAt: daysAgo(3),
+  },
+  {
+    id: 'msg_2',
+    type: MessageCenterType.NOTICE,
+    title: 'Security Reminder: Protect Your Withdrawal PIN',
+    body: 'SR666 staff will never ask for your login password, OTP code, or 6-digit withdrawal PIN.',
+    isPinned: true,
+    isActive: true,
+    createdBy: 'Admin',
+    createdAt: daysAgo(6),
+  },
+  {
+    id: 'msg_3',
+    type: MessageCenterType.NEWS,
+    title: 'New Crash & Live Casino Titles Added',
+    body: 'Check out the latest high-RTP releases under the Hot Games tab on Home.',
+    isPinned: false,
+    isActive: true,
+    createdBy: 'Admin',
+    createdAt: daysAgo(1),
+  },
+]
+
+export const INITIAL_SUPPORT_CHANNELS: SupportChannelItem[] = [
+  {
+    id: 'sup_1',
+    platform: SupportPlatform.WHATSAPP,
+    nickname: 'Official WhatsApp Desk',
+    handle: '+92 300 1234567',
+    url: 'https://wa.me/923001234567',
+    isOnline: true,
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'sup_2',
+    platform: SupportPlatform.TELEGRAM,
+    nickname: 'Telegram Live Support',
+    handle: '@sr666_support',
+    url: 'https://t.me/sr666_support',
+    isOnline: true,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'sup_3',
+    platform: SupportPlatform.FACEBOOK,
+    nickname: 'SR666 Community Page',
+    handle: 'fb.com/sr666official',
+    url: 'https://facebook.com/sr666official',
+    isOnline: false,
+    isActive: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'sup_4',
+    platform: SupportPlatform.INSTAGRAM,
+    nickname: 'SR666 Updates',
+    handle: '@sr666.official',
+    url: 'https://instagram.com/sr666.official',
+    isOnline: false,
+    isActive: false,
+    sortOrder: 4,
+  },
+]
+
+export const INITIAL_FAQS: FaqItem[] = [
+  {
+    id: 'faq_1',
+    category: FaqCategory.RELOAD,
+    question: 'How long does a deposit take to reflect?',
+    answer: 'Most EasyPaisa, JazzCash, and UPI deposits are verified and credited within 2 to 5 minutes.',
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: 'faq_2',
+    category: FaqCategory.CASHOUT,
+    question: 'Why do I need a withdrawal password?',
+    answer: 'A 6-digit withdrawal PIN protects your funds even if someone gains access to your device.',
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: 'faq_3',
+    category: FaqCategory.GAME,
+    question: 'What happens if my internet disconnects during a round?',
+    answer: 'Rounds are settled on the server side. Any winnings are automatically credited to your wallet.',
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: 'faq_4',
+    category: FaqCategory.OTHER,
+    question: 'Can I change my Date of Birth after saving?',
+    answer: 'For compliance and age verification, Date of Birth cannot be modified once saved by the user.',
+    sortOrder: 1,
+    isActive: true,
+  },
+]
+
+export const INITIAL_GAME_CATEGORIES: GameCategoryItem[] = [
+  { id: 'cat_1', slug: 'slots', name: 'Slots', iconKey: 'cherry', sortOrder: 1, isActive: true },
+  { id: 'cat_2', slug: 'crash', name: 'Crash Games', iconKey: 'rocket', sortOrder: 2, isActive: true },
+  { id: 'cat_3', slug: 'live-casino', name: 'Live Casino', iconKey: 'tv', sortOrder: 3, isActive: true },
+  { id: 'cat_4', slug: 'cards', name: 'Cards & Teen Patti', iconKey: 'spade', sortOrder: 4, isActive: true },
+  { id: 'cat_5', slug: 'sports', name: 'Sports', iconKey: 'trophy', sortOrder: 5, isActive: false },
+]
+
+export const INITIAL_GAMES: GameItem[] = [
+  {
+    id: 'gm_1',
+    gameCode: 'AVIATOR_01',
+    categoryId: 'cat_2',
+    provider: 'Spribe',
+    title: 'Aviator',
+    thumbnailUrl: 'https://placehold.co/160x120/991b1b/ffffff?text=Aviator',
+    badge: GameBadge.HOT,
+    rtpPercent: 97.0,
+    isHot: true,
+    isFeatured: true,
+    isActive: true,
+    playCount: 18420,
+    sortOrder: 1,
+  },
+  {
+    id: 'gm_2',
+    gameCode: 'FORTUNE_TIGER',
+    categoryId: 'cat_1',
+    provider: 'PG Soft',
+    title: 'Fortune Tiger',
+    thumbnailUrl: 'https://placehold.co/160x120/b45309/ffffff?text=Tiger',
+    badge: GameBadge.HOT,
+    rtpPercent: 96.81,
+    isHot: true,
+    isFeatured: true,
+    isActive: true,
+    playCount: 14210,
+    sortOrder: 2,
+  },
+  {
+    id: 'gm_3',
+    gameCode: 'SUPER_ACE',
+    categoryId: 'cat_1',
+    provider: 'JILI',
+    title: 'Super Ace',
+    thumbnailUrl: 'https://placehold.co/160x120/0f766e/ffffff?text=Super+Ace',
+    badge: GameBadge.NEW,
+    rtpPercent: 97.1,
+    isHot: false,
+    isFeatured: true,
+    isActive: true,
+    playCount: 9840,
+    sortOrder: 3,
+  },
+  {
+    id: 'gm_4',
+    gameCode: 'CRAZY_TIME',
+    categoryId: 'cat_3',
+    provider: 'Evolution',
+    title: 'Crazy Time',
+    thumbnailUrl: 'https://placehold.co/160x120/6d28d9/ffffff?text=Crazy+Time',
+    badge: GameBadge.VIP,
+    rtpPercent: 96.08,
+    isHot: true,
+    isFeatured: false,
+    isActive: true,
+    playCount: 6420,
+    sortOrder: 4,
+  },
+  {
+    id: 'gm_5',
+    gameCode: 'TEEN_PATTI_PRO',
+    categoryId: 'cat_4',
+    provider: 'SR Originals',
+    title: 'Teen Patti Pro',
+    thumbnailUrl: 'https://placehold.co/160x120/1e293b/5eead4?text=Teen+Patti',
+    badge: '',
+    rtpPercent: 96.5,
+    isHot: false,
+    isFeatured: false,
+    isActive: false,
+    playCount: 3110,
+    sortOrder: 5,
+  },
+]
+
+export const INITIAL_PROMOTIONS: PromotionItem[] = [
+  {
+    id: 'pr_1',
+    slug: 'welcome-bonus-7777',
+    tabType: PromotionTabType.EVENTS,
+    title: 'New Member Bonus up to Rs 7,777',
+    summary: 'Complete phone verification & first deposit to unlock bonus cash.',
+    rulesText: 'Minimum first deposit Rs 500. 3x wagering applies before withdrawal.',
+    bannerUrl: 'https://placehold.co/480x180/0f766e/ffffff?text=Welcome+7777',
+    rewardType: PromotionRewardType.RANGE,
+    rewardAmount: 7777,
+    startsAt: daysAgo(15),
+    endsAt: daysAhead(45),
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'pr_2',
+    slug: 'first-deposit-3-percent',
+    tabType: PromotionTabType.REBATE,
+    title: 'Deposit Extra +3% Instant',
+    summary: 'Extra 3% bonus automatically credited on every verified deposit.',
+    rulesText: 'Valid across EasyPaisa, JazzCash, and Bank transfers.',
+    rewardType: PromotionRewardType.PERCENT,
+    rewardPercent: 3,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'pr_3',
+    slug: 'daily-check-in-mission',
+    tabType: PromotionTabType.MISSION,
+    title: '7-Day Login Streak',
+    summary: 'Log in daily and complete 1 round to claim fixed rewards.',
+    rulesText: 'Missed days reset the streak back to Day 1.',
+    rewardType: PromotionRewardType.FIXED,
+    rewardAmount: 250,
+    isActive: true,
+    sortOrder: 3,
+  },
+]
+
+export const INITIAL_PROMO_CLAIMS: PromoClaimItem[] = [
+  { id: 'pc_1', userId: 'u_101', userLabel: 'eqsi8033', promotionId: 'pr_2', promotionTitle: 'Deposit Extra +3% Instant', amount: 150, status: PromoClaimStatus.CLAIMED, claimedAt: hoursAgo(4) },
+  { id: 'pc_2', userId: 'u_102', userLabel: 'ali_khan99', promotionId: 'pr_1', promotionTitle: 'New Member Bonus up to Rs 7,777', amount: 500, status: PromoClaimStatus.UNCLAIMED },
+  { id: 'pc_3', userId: 'u_103', userLabel: 'hamza_07', promotionId: 'pr_3', promotionTitle: '7-Day Login Streak', amount: 250, status: PromoClaimStatus.EXPIRED },
+]
+
+export const INITIAL_COMMISSION_RATES: CommissionRateItem[] = [
+  { id: 'cr_1', tierLevel: 1, categorySlug: 'slots', minTurnover: 1000, ratePercent: 1.2, isActive: true },
+  { id: 'cr_2', tierLevel: 1, categorySlug: 'crash', minTurnover: 1000, ratePercent: 0.9, isActive: true },
+  { id: 'cr_3', tierLevel: 2, categorySlug: 'slots', minTurnover: 10000, ratePercent: 1.8, isActive: true },
+  { id: 'cr_4', tierLevel: 2, categorySlug: 'live-casino', minTurnover: 10000, ratePercent: 1.0, isActive: true },
+  { id: 'cr_5', tierLevel: 3, categorySlug: 'slots', minTurnover: 50000, ratePercent: 2.5, isActive: true },
+]
+
+export const INITIAL_REFERRALS: ReferralItem[] = [
+  { id: 'rf_1', inviterId: 'u_101', inviterLabel: 'eqsi8033', inviteeId: 'u_102', inviteeLabel: 'ali_khan99', inviteCodeUsed: 'EQSI88', tierLevel: 1, totalSubordinateDeposit: 18500, totalSubordinateBet: 42300, commissionEarned: 507.6, createdAt: daysAgo(14) },
+  { id: 'rf_2', inviterId: 'u_101', inviterLabel: 'eqsi8033', inviteeId: 'u_104', inviteeLabel: 'sara_pk', inviteCodeUsed: 'EQSI88', tierLevel: 1, totalSubordinateDeposit: 9200, totalSubordinateBet: 19800, commissionEarned: 237.6, createdAt: daysAgo(9) },
+  { id: 'rf_3', inviterId: 'u_102', inviterLabel: 'ali_khan99', inviteeId: 'u_103', inviteeLabel: 'hamza_07', inviteCodeUsed: 'ALI99', tierLevel: 2, totalSubordinateDeposit: 4500, totalSubordinateBet: 8700, commissionEarned: 78.3, createdAt: daysAgo(5) },
+]
+
+export const INITIAL_WALLETS: WalletItem[] = [
+  { id: 'wl_1', userId: 'u_101', userLabel: 'eqsi8033', currency: Currency.PKR, availableBalance: 24500, bonusBalance: 1200, lockedBalance: 3000, wageringRequired: 5000, wageringCompleted: 3800, totalDeposited: 68000, totalWithdrawn: 41000, totalBonusClaimed: 2700, updatedAt: hoursAgo(1) },
+  { id: 'wl_2', userId: 'u_102', userLabel: 'ali_khan99', currency: Currency.PKR, availableBalance: 8300, bonusBalance: 500, lockedBalance: 0, wageringRequired: 2000, wageringCompleted: 2000, totalDeposited: 18500, totalWithdrawn: 9000, totalBonusClaimed: 1200, updatedAt: hoursAgo(3) },
+  { id: 'wl_3', userId: 'u_103', userLabel: 'hamza_07', currency: Currency.PKR, availableBalance: 1450, bonusBalance: 250, lockedBalance: 0, wageringRequired: 1000, wageringCompleted: 420, totalDeposited: 4500, totalWithdrawn: 0, totalBonusClaimed: 500, updatedAt: hoursAgo(8) },
+  { id: 'wl_4', userId: 'u_104', userLabel: 'sara_pk', currency: Currency.INR, availableBalance: 11200, bonusBalance: 300, lockedBalance: 1500, wageringRequired: 3000, wageringCompleted: 2100, totalDeposited: 22000, totalWithdrawn: 8000, totalBonusClaimed: 950, updatedAt: hoursAgo(2) },
+]
+
+export const INITIAL_DEPOSITS: DepositItem[] = [
+  { id: 'dp_1', userId: 'u_101', userLabel: 'eqsi8033', orderNo: 'DEP-20261230-9012', amount: 5000, bonusAmount: 150, paymentMethod: PaymentMethod.EASYPAISA, gatewayOrderId: 'EP-8839201', proofImageUrl: 'https://placehold.co/600x800/1e293b/5eead4?text=EasyPaisa+Receipt+Rs+5,000', status: DepositStatus.PENDING, createdAt: hoursAgo(0.6) },
+  { id: 'dp_2', userId: 'u_102', userLabel: 'ali_khan99', orderNo: 'DEP-20261230-8995', amount: 10000, bonusAmount: 300, paymentMethod: PaymentMethod.JAZZCASH, gatewayOrderId: 'JC-442018', proofImageUrl: 'https://placehold.co/600x800/0f766e/ffffff?text=JazzCash+Receipt+Rs+10,000', status: DepositStatus.PENDING, createdAt: hoursAgo(1.4) },
+  { id: 'dp_3', userId: 'u_104', userLabel: 'sara_pk', orderNo: 'DEP-20261230-8811', amount: 3000, bonusAmount: 90, paymentMethod: PaymentMethod.UPI, status: DepositStatus.APPROVED, reviewedBy: 'Admin', reviewedAt: hoursAgo(5), createdAt: hoursAgo(6) },
+  { id: 'dp_4', userId: 'u_103', userLabel: 'hamza_07', orderNo: 'DEP-20261229-7720', amount: 2000, bonusAmount: 0, paymentMethod: PaymentMethod.BANK, status: DepositStatus.REJECTED, reviewedBy: 'Admin', reviewedAt: daysAgo(1), rejectionReason: 'Screenshot UTR did not match bank statement.', createdAt: daysAgo(1) },
+]
+
+export const INITIAL_BANK_ACCOUNTS: BankAccountItem[] = [
+  { id: 'bk_1', userId: 'u_101', userLabel: 'eqsi8033', methodType: PaymentMethod.EASYPAISA, accountTitle: 'Zamil Akhter', accountNumber: '0300-7788991', isDefault: true, isVerified: true, createdAt: daysAgo(18) },
+  { id: 'bk_2', userId: 'u_102', userLabel: 'ali_khan99', methodType: PaymentMethod.JAZZCASH, accountTitle: 'Ali Khan', accountNumber: '0301-4455662', isDefault: true, isVerified: false, createdAt: daysAgo(4) },
+  { id: 'bk_3', userId: 'u_104', userLabel: 'sara_pk', methodType: PaymentMethod.BANK, accountTitle: 'Sara Ahmed', accountNumber: 'PK36MEZN000123456789', bankName: 'Meezan Bank', ifscOrBranchCode: '0214', isDefault: true, isVerified: false, createdAt: daysAgo(2) },
+]
+
+export const INITIAL_WITHDRAWALS: WithdrawalItem[] = [
+  { id: 'wd_1', userId: 'u_101', userLabel: 'eqsi8033', bankAccountId: 'bk_1', bankSummary: 'EasyPaisa · 0300-7788991', bankVerified: true, orderNo: 'WDR-20261230-3101', amount: 6000, fee: 0, netAmount: 6000, status: WithdrawalStatus.PENDING, createdAt: hoursAgo(0.8) },
+  { id: 'wd_2', userId: 'u_102', userLabel: 'ali_khan99', bankAccountId: 'bk_2', bankSummary: 'JazzCash · 0301-4455662', bankVerified: false, orderNo: 'WDR-20261230-3089', amount: 3500, fee: 70, netAmount: 3430, status: WithdrawalStatus.UNDER_REVIEW, createdAt: hoursAgo(2.2) },
+  { id: 'wd_3', userId: 'u_104', userLabel: 'sara_pk', bankAccountId: 'bk_3', bankSummary: 'Meezan Bank · 6789', bankVerified: true, orderNo: 'WDR-20261229-2990', amount: 8000, fee: 0, netAmount: 8000, status: WithdrawalStatus.PAID, reviewedBy: 'Admin', reviewedAt: daysAgo(1), payoutRef: 'TXN-MZN-99301', createdAt: daysAgo(1) },
+]
+
+export const INITIAL_TRANSACTIONS: TransactionItem[] = [
+  { id: 'tx_1', userId: 'u_101', userLabel: 'eqsi8033', referenceId: 'TX-900101', type: TransactionType.DEPOSIT, direction: TransactionDirection.CREDIT, amount: 5000, balanceBefore: 19500, balanceAfter: 24500, status: TransactionStatus.COMPLETED, relatedId: 'DEP-20261230-8811', remark: 'Verified EasyPaisa deposit', createdAt: hoursAgo(1) },
+  { id: 'tx_2', userId: 'u_101', userLabel: 'eqsi8033', referenceId: 'TX-900100', type: TransactionType.BONUS, direction: TransactionDirection.CREDIT, amount: 150, balanceBefore: 19350, balanceAfter: 19500, status: TransactionStatus.COMPLETED, remark: '3% deposit rebate', createdAt: hoursAgo(1) },
+  { id: 'tx_3', userId: 'u_102', userLabel: 'ali_khan99', referenceId: 'TX-900099', type: TransactionType.BET, direction: TransactionDirection.DEBIT, amount: 500, balanceBefore: 8800, balanceAfter: 8300, status: TransactionStatus.COMPLETED, relatedId: 'RND-AV-7712', createdAt: hoursAgo(3) },
+  { id: 'tx_4', userId: 'u_104', userLabel: 'sara_pk', referenceId: 'TX-900098', type: TransactionType.WITHDRAWAL, direction: TransactionDirection.DEBIT, amount: 8000, balanceBefore: 19200, balanceAfter: 11200, status: TransactionStatus.COMPLETED, relatedId: 'WDR-20261229-2990', remark: 'Payout TXN-MZN-99301', createdAt: daysAgo(1) },
+]
+
+export const INITIAL_GAME_BETS: GameBetItem[] = [
+  { id: 'bt_1', userId: 'u_101', userLabel: 'eqsi8033', gameId: 'gm_1', gameTitle: 'Aviator', roundId: 'RND-AV-8801', betAmount: 500, validBetAmount: 500, winAmount: 1320, netProfit: 820, status: GameBetStatus.WON, settledAt: hoursAgo(0.5), createdAt: hoursAgo(0.5) },
+  { id: 'bt_2', userId: 'u_102', userLabel: 'ali_khan99', gameId: 'gm_2', gameTitle: 'Fortune Tiger', roundId: 'RND-FT-4410', betAmount: 300, validBetAmount: 300, winAmount: 0, netProfit: -300, status: GameBetStatus.LOST, settledAt: hoursAgo(2), createdAt: hoursAgo(2) },
+  { id: 'bt_3', userId: 'u_104', userLabel: 'sara_pk', gameId: 'gm_3', gameTitle: 'Super Ace', roundId: 'RND-SA-3120', betAmount: 200, validBetAmount: 200, winAmount: 0, netProfit: 0, status: GameBetStatus.OPEN, createdAt: hoursAgo(0.2) },
+]
+
+export const INITIAL_FEEDBACKS: RewardFeedbackItem[] = [
+  {
+    id: 'fb_1',
+    userId: 'u_101',
+    userLabel: 'eqsi8033',
+    type: FeedbackType.UI_UX,
+    content: 'Support page online pulse animation looks great! Please also show average reply time.',
+    attachments: [{ url: 'https://placehold.co/700x480/0f172a/5eead4?text=Support+Screenshot', kind: FeedbackAttachmentKind.IMAGE, name: 'support-ui.png', sizeBytes: 245000 }],
+    status: FeedbackStatus.PENDING,
+    rewardAmount: 0,
+    isRewardClaimed: false,
+    createdAt: hoursAgo(3),
+  },
+  {
+    id: 'fb_2',
+    userId: 'u_102',
+    userLabel: 'ali_khan99',
+    type: FeedbackType.BUG_REPORT,
+    content: 'On small Android screens, long bank reference numbers slightly clip on the history card.',
+    attachments: [],
+    status: FeedbackStatus.PENDING,
+    rewardAmount: 0,
+    isRewardClaimed: false,
+    createdAt: hoursAgo(7),
+  },
+  {
+    id: 'fb_3',
+    userId: 'u_104',
+    userLabel: 'sara_pk',
+    type: FeedbackType.FEATURE_SUGGESTION,
+    content: 'Add instant copy button next to User ID on profile edit screen.',
+    attachments: [],
+    status: FeedbackStatus.ADOPTED,
+    rewardAmount: 500,
+    isRewardClaimed: true,
+    claimedAt: daysAgo(1),
+    adminNote: 'Great suggestion — shipped in v1.4.',
+    reviewedBy: 'Admin',
+    createdAt: daysAgo(3),
+  },
+]
+
+export const INITIAL_AUDIT_LOGS: AuditLogItem[] = [
+  {
+    id: 'al_1',
+    actorId: 'admin_1',
+    actorLabel: 'Super Admin',
+    actorRole: Role.ADMIN,
+    action: 'DEPOSIT_APPROVED',
+    targetType: 'Deposit',
+    targetId: 'dp_3',
+    before: { status: 'PENDING', bonusAmount: 0 },
+    after: { status: 'APPROVED', bonusAmount: 90 },
+    ipAddress: '103.21.144.18',
+    createdAt: hoursAgo(5),
+  },
+  {
+    id: 'al_2',
+    actorId: 'admin_1',
+    actorLabel: 'Super Admin',
+    actorRole: Role.ADMIN,
+    action: 'WITHDRAWAL_PAID',
+    targetType: 'Withdrawal',
+    targetId: 'wd_3',
+    before: { status: 'APPROVED' },
+    after: { status: 'PAID', payoutRef: 'TXN-MZN-99301' },
+    ipAddress: '103.21.144.18',
+    createdAt: daysAgo(1),
+  },
+  {
+    id: 'al_3',
+    actorId: 'admin_1',
+    actorLabel: 'Super Admin',
+    actorRole: Role.ADMIN,
+    action: 'FEEDBACK_ADOPTED',
+    targetType: 'RewardFeedback',
+    targetId: 'fb_3',
+    before: { status: 'PENDING', rewardAmount: 0 },
+    after: { status: 'ADOPTED', rewardAmount: 500 },
+    ipAddress: '103.21.144.18',
+    createdAt: daysAgo(2),
+  },
+]
+
+export const INITIAL_OTP_LOGS: OtpLogItem[] = [
+  { id: 'otp_1', target: '+92****8033', channel: OtpChannel.SMS, purpose: OtpPurpose.VERIFY_PHONE, attempts: 1, expiresAt: daysAhead(0.01), verifiedAt: hoursAgo(0.2), ipAddress: '39.41.22.104', createdAt: hoursAgo(0.3) },
+  { id: 'otp_2', target: 'al***@gmail.com', channel: OtpChannel.EMAIL, purpose: OtpPurpose.RESET_PASSWORD, attempts: 3, expiresAt: hoursAgo(1), ipAddress: '182.185.44.91', createdAt: hoursAgo(1.2) },
+  { id: 'otp_3', target: '+92****5662', channel: OtpChannel.SMS, purpose: OtpPurpose.REGISTER, attempts: 1, expiresAt: hoursAgo(4), verifiedAt: hoursAgo(4.1), ipAddress: '111.68.99.12', createdAt: hoursAgo(4.2) },
+]
+
+export const MOCK_USER_SESSIONS_TEMPLATE: UserSessionItem[] = [
+  {
+    id: 'sess_1',
+    userId: '',
+    deviceType: DeviceType.MOBILE,
+    deviceBrand: 'Samsung',
+    deviceModel: 'Galaxy S24',
+    browserName: 'Chrome',
+    browserVersion: '132.0',
+    operatingSystem: 'Android',
+    osVersion: '15',
+    ipAddress: '39.41.22.104',
+    country: 'Pakistan',
+    city: 'Lahore',
+    loginAt: hoursAgo(4),
+    lastActiveAt: hoursAgo(0.1),
+    expiresAt: daysAhead(360),
+    isActive: true,
+  },
+  {
+    id: 'sess_2',
+    userId: '',
+    deviceType: DeviceType.DESKTOP,
+    deviceBrand: 'Unknown',
+    deviceModel: 'Windows PC',
+    browserName: 'Chrome',
+    browserVersion: '131.0',
+    operatingSystem: 'Windows',
+    osVersion: '11',
+    ipAddress: '182.185.44.91',
+    country: 'India',
+    city: 'Gurgaon',
+    loginAt: daysAgo(2),
+    lastActiveAt: hoursAgo(6),
+    expiresAt: daysAhead(363),
+    isActive: true,
+  },
+]
+
+export function getMockSecurityStatus(userId: string): UserSecurityStatus {
+  const locked = userId.endsWith('3') || userId.endsWith('9')
+  return {
+    userId,
+    isWithdrawalPasswordSet: true,
+    totpEnabled: !locked,
+    hasSecurityQuestion: true,
+    failedLoginAttempts: locked ? 5 : 0,
+    lockedUntil: locked ? daysAhead(0.1) : null,
+    passwordChangedAt: daysAgo(15),
+    withdrawalPasswordChangedAt: daysAgo(10),
+    googleLinked: false,
+    notOnlyWalletLinked: false,
+  }
+}
+
+export const DASHBOARD_TREND_DATA = [
+  { day: 'Dec 25', deposits: 42000, withdrawals: 21000, users: 18 },
+  { day: 'Dec 26', deposits: 58000, withdrawals: 31500, users: 24 },
+  { day: 'Dec 27', deposits: 49500, withdrawals: 28000, users: 21 },
+  { day: 'Dec 28', deposits: 72000, withdrawals: 36000, users: 34 },
+  { day: 'Dec 29', deposits: 66000, withdrawals: 32500, users: 29 },
+  { day: 'Dec 30', deposits: 84000, withdrawals: 41000, users: 41 },
+  { day: 'Dec 31', deposits: 91500, withdrawals: 39200, users: 46 },
+]
