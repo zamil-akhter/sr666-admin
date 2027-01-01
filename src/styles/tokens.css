@@ -1,120 +1,220 @@
+/* ==========================================================================
+   CENTRALIZED THEME PALETTE (Single Source of Truth)
+   Change ONLY the 3 variables inside the marked block below to re-theme
+   the entire admin console (light mode, dark mode, sidebar, charts, cards,
+   login hero, buttons, switches, badges, and focus rings).
+   ========================================================================== */
+
 :root {
+  /* >>> EDIT ONLY THESE 3 COLORS <<< */
+  --brand-primary: #083048;   /* Deep Midnight Teal */
+  --brand-surface: #f2f0e9;   /* Soft Pearl */
+  --brand-highlight: #b9f12f; /* Vibrant Neon Lime */
+  /* >>> END MASTER PALETTE <<< */
+
+  /* Optional semantic status colors */
+  --status-warning: #b45309;
+  --status-danger: #b91c1c;
+  --status-info: #0b5d85;
+  --status-success: #166534;
+  --pure-white: #ffffff;
+  --pure-black: #000000;
+
   color-scheme: light;
-  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand Accent (aligned with sr666-frontend teal identity) */
-  --accent: #0f766e;
-  --accent-hover: #0d625b;
-  --accent-soft: #ccfbf1;
-  --accent-soft-text: #115e59;
-  --accent-border: #99f6e4;
+  /* Derived Brand Helpers */
+  --brand-primary-hover: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+  --brand-primary-deep: color-mix(in srgb, var(--brand-primary) 72%, var(--pure-black));
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  --brand-primary-border: color-mix(in srgb, var(--brand-primary) 18%, transparent);
+  --brand-highlight-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--brand-primary));
+  --brand-highlight-soft: color-mix(in srgb, var(--brand-highlight) 26%, transparent);
+  --brand-highlight-border: color-mix(in srgb, var(--brand-highlight) 48%, transparent);
+  --brand-highlight-glow: color-mix(in srgb, var(--brand-highlight) 26%, transparent);
 
-  /* Neutral Surfaces */
-  --bg: #f3f6f8;
-  --surface: #ffffff;
-  --surface-subtle: #f8fafb;
-  --surface-hover: #f1f5f7;
-  --sidebar-bg: #0f1720;
-  --sidebar-surface: #16222e;
-  --sidebar-text: #c2ced8;
-  --sidebar-text-muted: #7c8e9e;
-  --sidebar-active-bg: rgba(20, 184, 166, 0.16);
-  --sidebar-active-text: #5eead4;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
+  /* Active Brand Accent (Light Mode) */
+  --accent: var(--brand-primary);
+  --accent-hover: var(--brand-primary-hover);
+  --accent-contrast: var(--brand-surface);
+  --accent-soft: var(--brand-primary-soft);
+  --accent-soft-text: var(--brand-primary);
+  --accent-border: var(--brand-primary-border);
+  --focus-ring: color-mix(in srgb, var(--brand-highlight) 55%, transparent);
+
+  /* Contrasting On-Colors */
+  --on-primary: var(--brand-surface);
+  --on-highlight: var(--brand-primary);
+  --on-danger: var(--pure-white);
+
+  /* Surfaces (Light Mode) */
+  --bg: var(--brand-surface);
+  --surface: var(--pure-white);
+  --surface-subtle: color-mix(in srgb, var(--brand-surface) 45%, var(--pure-white));
+  --surface-hover: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-primary));
+  --topbar-bg: color-mix(in srgb, var(--pure-white) 88%, transparent);
+
+  /* Sidebar (Deep Primary Anchor) */
+  --sidebar-bg: var(--brand-primary);
+  --sidebar-surface: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+  --sidebar-text: color-mix(in srgb, var(--brand-surface) 82%, var(--brand-primary));
+  --sidebar-text-muted: color-mix(in srgb, var(--brand-surface) 58%, var(--brand-primary));
+  --sidebar-hover-bg: color-mix(in srgb, var(--brand-surface) 8%, transparent);
+  --sidebar-active-bg: var(--brand-highlight);
+  --sidebar-active-text: var(--brand-primary);
+  --sidebar-border: color-mix(in srgb, var(--brand-surface) 11%, transparent);
 
   /* Text */
-  --text: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text: var(--brand-primary);
+  --text-secondary: color-mix(in srgb, var(--brand-primary) 78%, var(--brand-surface));
+  --text-muted: color-mix(in srgb, var(--brand-primary) 60%, var(--brand-surface));
 
   /* Borders */
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: color-mix(in srgb, var(--brand-surface) 86%, var(--brand-primary));
+  --border-strong: color-mix(in srgb, var(--brand-surface) 74%, var(--brand-primary));
 
-  /* Semantic Status */
-  --success: #059669;
-  --success-soft: #d1fae5;
-  --success-text: #065f46;
+  /* Interactive Controls */
+  --switch-on-bg: var(--brand-primary);
+  --switch-on-thumb: var(--brand-highlight);
+  --switch-off-thumb: var(--pure-white);
+  --avatar-bg: var(--brand-primary);
+  --avatar-text: var(--brand-highlight);
+  --brand-mark-bg: var(--brand-primary);
+  --brand-mark-text: var(--brand-highlight);
+  --mode-active-bg: var(--brand-primary);
+  --mode-active-text: var(--brand-highlight);
 
-  --warning: #d97706;
-  --warning-soft: #fef3c7;
-  --warning-text: #92400e;
+  /* Hero & Featured Dark Card */
+  --hero-bg-start: var(--brand-primary);
+  --hero-bg-end: var(--brand-primary-deep);
+  --hero-text: var(--brand-surface);
+  --hero-text-muted: color-mix(in srgb, var(--brand-surface) 76%, var(--brand-primary));
+  --hero-accent: var(--brand-highlight);
+  --hero-card-bg: color-mix(in srgb, var(--brand-surface) 6%, transparent);
+  --hero-card-border: color-mix(in srgb, var(--brand-surface) 12%, transparent);
+  --hero-grid-line: color-mix(in srgb, var(--brand-surface) 5%, transparent);
+  --featured-bg-start: var(--brand-primary);
+  --featured-bg-end: color-mix(in srgb, var(--brand-primary) 86%, var(--pure-white));
+  --featured-border: color-mix(in srgb, var(--brand-highlight) 28%, transparent);
 
-  --danger: #dc2626;
-  --danger-soft: #fee2e2;
-  --danger-text: #991b1b;
+  /* Overlay */
+  --overlay-bg: color-mix(in srgb, var(--brand-primary) 60%, transparent);
 
-  --info: #0284c7;
-  --info-soft: #e0f2fe;
-  --info-text: #075985;
+  /* Charts */
+  --chart-primary: var(--brand-primary);
+  --chart-secondary: var(--brand-highlight);
+  --chart-bar: var(--brand-primary);
 
-  --neutral-soft: #eef2f6;
-  --neutral-text: #334155;
+  /* Semantic Status Surfaces */
+  --success: var(--status-success);
+  --success-soft: var(--brand-highlight-soft);
+  --success-text: color-mix(in srgb, var(--brand-primary) 85%, var(--status-success));
+
+  --warning: var(--status-warning);
+  --warning-soft: color-mix(in srgb, var(--status-warning) 14%, var(--pure-white));
+  --warning-text: color-mix(in srgb, var(--status-warning) 82%, var(--pure-black));
+
+  --danger: var(--status-danger);
+  --danger-soft: color-mix(in srgb, var(--status-danger) 12%, var(--pure-white));
+  --danger-text: color-mix(in srgb, var(--status-danger) 82%, var(--pure-black));
+
+  --info: var(--status-info);
+  --info-soft: var(--brand-primary-soft);
+  --info-text: var(--brand-primary);
+
+  --neutral-soft: color-mix(in srgb, var(--brand-surface) 92%, var(--brand-primary));
+  --neutral-text: color-mix(in srgb, var(--brand-primary) 82%, var(--brand-surface));
 
   /* Radii & Shadows */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--brand-primary) 6%, transparent);
+  --shadow-md: 0 10px 28px color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  --shadow-lg: 0 24px 56px color-mix(in srgb, var(--brand-primary) 26%, transparent);
 
   /* Layout */
-  --sidebar-width: 260px;
-  --sidebar-collapsed: 76px;
-  --topbar-height: 64px;
+  --sidebar-width: 266px;
+  --sidebar-collapsed: 78px;
+  --topbar-height: 68px;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --accent: #14b8a6;
-  --accent-hover: #2dd4bf;
-  --accent-soft: rgba(20, 184, 166, 0.16);
-  --accent-soft-text: #5eead4;
-  --accent-border: rgba(45, 212, 191, 0.3);
+  /* Active Brand Accent (Dark Mode) */
+  --accent: var(--brand-highlight);
+  --accent-hover: color-mix(in srgb, var(--brand-highlight) 88%, var(--pure-white));
+  --accent-contrast: var(--brand-primary);
+  --accent-soft: color-mix(in srgb, var(--brand-highlight) 15%, transparent);
+  --accent-soft-text: var(--brand-highlight);
+  --accent-border: color-mix(in srgb, var(--brand-highlight) 36%, transparent);
+  --focus-ring: color-mix(in srgb, var(--brand-highlight) 42%, transparent);
 
-  --bg: #0b1117;
-  --surface: #121a22;
-  --surface-subtle: #16202a;
-  --surface-hover: #1b2834;
-  --sidebar-bg: #090e14;
-  --sidebar-surface: #101822;
-  --sidebar-text: #c2ced8;
-  --sidebar-text-muted: #708292;
-  --sidebar-active-bg: rgba(20, 184, 166, 0.18);
-  --sidebar-active-text: #5eead4;
-  --sidebar-border: rgba(255, 255, 255, 0.07);
+  /* Surfaces (Derived deeper/lighter shades of primary) */
+  --bg: color-mix(in srgb, var(--brand-primary) 54%, var(--pure-black));
+  --surface: var(--brand-primary);
+  --surface-subtle: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-black));
+  --surface-hover: color-mix(in srgb, var(--brand-primary) 88%, var(--pure-white));
+  --topbar-bg: color-mix(in srgb, var(--brand-primary) 86%, transparent);
 
-  --text: #f1f5f9;
-  --text-secondary: #b6c2cf;
-  --text-muted: #8294a6;
+  /* Sidebar */
+  --sidebar-bg: color-mix(in srgb, var(--brand-primary) 42%, var(--pure-black));
+  --sidebar-surface: color-mix(in srgb, var(--brand-primary) 66%, var(--pure-black));
+  --sidebar-text: color-mix(in srgb, var(--brand-surface) 80%, var(--brand-primary));
+  --sidebar-text-muted: color-mix(in srgb, var(--brand-surface) 54%, var(--brand-primary));
+  --sidebar-hover-bg: color-mix(in srgb, var(--brand-surface) 6%, transparent);
+  --sidebar-active-bg: var(--brand-highlight);
+  --sidebar-active-text: var(--brand-primary);
+  --sidebar-border: color-mix(in srgb, var(--brand-surface) 9%, transparent);
 
-  --border: #22303c;
-  --border-strong: #324454;
+  /* Text */
+  --text: var(--brand-surface);
+  --text-secondary: color-mix(in srgb, var(--brand-surface) 78%, var(--brand-primary));
+  --text-muted: color-mix(in srgb, var(--brand-surface) 58%, var(--brand-primary));
 
-  --success: #10b981;
-  --success-soft: rgba(16, 185, 129, 0.16);
-  --success-text: #6ee7b7;
+  /* Borders */
+  --border: color-mix(in srgb, var(--brand-primary) 80%, var(--pure-white));
+  --border-strong: color-mix(in srgb, var(--brand-primary) 68%, var(--pure-white));
 
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.16);
-  --warning-text: #fcd34d;
+  /* Interactive Controls */
+  --switch-on-bg: var(--brand-highlight);
+  --switch-on-thumb: var(--brand-primary);
+  --avatar-bg: var(--brand-highlight);
+  --avatar-text: var(--brand-primary);
+  --brand-mark-bg: var(--brand-highlight);
+  --brand-mark-text: var(--brand-primary);
+  --mode-active-bg: var(--brand-highlight);
+  --mode-active-text: var(--brand-primary);
 
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.16);
-  --danger-text: #fca5a5;
+  /* Charts */
+  --chart-primary: var(--brand-highlight);
+  --chart-secondary: var(--brand-surface);
+  --chart-bar: var(--brand-highlight);
 
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.16);
-  --info-text: #7dd3fc;
+  /* Semantic Status Surfaces */
+  --success: var(--brand-highlight);
+  --success-soft: color-mix(in srgb, var(--brand-highlight) 16%, transparent);
+  --success-text: color-mix(in srgb, var(--brand-highlight) 85%, var(--pure-white));
 
-  --neutral-soft: #1f2d39;
-  --neutral-text: #cbd5e1;
+  --warning: color-mix(in srgb, var(--status-warning) 55%, var(--pure-white));
+  --warning-soft: color-mix(in srgb, var(--status-warning) 22%, transparent);
+  --warning-text: color-mix(in srgb, var(--status-warning) 35%, var(--pure-white));
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --danger: color-mix(in srgb, var(--status-danger) 55%, var(--pure-white));
+  --danger-soft: color-mix(in srgb, var(--status-danger) 22%, transparent);
+  --danger-text: color-mix(in srgb, var(--status-danger) 35%, var(--pure-white));
+
+  --info: color-mix(in srgb, var(--status-info) 45%, var(--pure-white));
+  --info-soft: color-mix(in srgb, var(--status-info) 20%, transparent);
+  --info-text: color-mix(in srgb, var(--status-info) 28%, var(--pure-white));
+
+  --neutral-soft: color-mix(in srgb, var(--brand-primary) 82%, var(--pure-white));
+  --neutral-text: color-mix(in srgb, var(--brand-surface) 88%, var(--brand-primary));
+
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--pure-black) 28%, transparent);
+  --shadow-md: 0 12px 30px color-mix(in srgb, var(--pure-black) 40%, transparent);
+  --shadow-lg: 0 26px 64px color-mix(in srgb, var(--pure-black) 60%, transparent);
 }

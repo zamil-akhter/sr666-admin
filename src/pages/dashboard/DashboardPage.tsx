@@ -14,13 +14,19 @@ import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, MessageSquareHeart, Trend
 import { PageHeader } from '@/components/ui/PageHeader'
 import { StatusBadge } from '@/components/ui/Badge'
 import { ROUTES } from '@/config/navigation'
+import { useTheme } from '@/context/ThemeContext'
 import { useAdminData } from '@/context/AdminDataContext'
 import { DASHBOARD_TREND_DATA } from '@/data/mockStore'
 import { formatCurrency, formatDateTime, formatNumber } from '@/lib/format'
 import { DepositStatus, FeedbackStatus, WithdrawalStatus } from '@/types/enums'
 
 export function DashboardPage() {
+  const { theme } = useTheme()
   const { badgeCounts, deposits, withdrawals, feedbacks, games } = useAdminData()
+  const isDark = theme === 'dark'
+  const primaryChart = 'var(--chart-primary)'
+  const secondaryChart = 'var(--chart-secondary)'
+  const barColor = 'var(--chart-bar)'
 
   const pendingDeposits = deposits.filter((d) => d.status === DepositStatus.PENDING)
   const pendingWithdrawals = withdrawals.filter(
@@ -43,7 +49,7 @@ export function DashboardPage() {
       />
 
       <div className="grid-4">
-        <div className="card kpi-card">
+        <div className="card kpi-card kpi-card--featured">
           <div className="kpi-top">
             <span className="kpi-label">7-Day Deposits</span>
             <span className="kpi-icon">
@@ -110,8 +116,8 @@ export function DashboardPage() {
                     fontSize: 12,
                   }}
                 />
-                <Area type="monotone" dataKey="deposits" stroke="#0f766e" fill="#14b8a6" fillOpacity={0.22} strokeWidth={2} />
-                <Area type="monotone" dataKey="withdrawals" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.14} strokeWidth={2} />
+                <Area type="monotone" dataKey="deposits" stroke={primaryChart} fill={primaryChart} fillOpacity={isDark ? 0.2 : 0.14} strokeWidth={2.5} />
+                <Area type="monotone" dataKey="withdrawals" stroke={secondaryChart} fill={secondaryChart} fillOpacity={isDark ? 0.14 : 0.34} strokeWidth={2.2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -138,7 +144,7 @@ export function DashboardPage() {
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="users" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="users" fill={barColor} radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

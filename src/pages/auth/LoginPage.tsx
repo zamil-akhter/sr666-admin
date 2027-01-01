@@ -78,7 +78,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p style={{ fontSize: 12.5, color: '#7c96a6' }}>Only accounts with role ADMIN can authenticate into this console.</p>
+        <p style={{ fontSize: 12.5, color: 'var(--hero-text-muted)' }}>Only accounts with role ADMIN can authenticate into this console.</p>
       </section>
 
       <section className="login-panel">
