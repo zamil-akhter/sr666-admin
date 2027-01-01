@@ -60,7 +60,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
       { label: 'Wallets', path: ROUTES.WALLETS, icon: 'Wallet' },
       { label: 'Transactions', path: ROUTES.TRANSACTIONS, icon: 'ReceiptText' },
       { label: 'Game Bets', path: ROUTES.GAME_BETS, icon: 'Dices' },
-      { label: 'Feedbacks', path: ROUTES.FEEDBACKS, icon: 'MessageSquareHeart', badgeKey: 'pendingFeedbacks' },
+      { label: 'Feedbacks', path: ROUTES.FEEDBACKS, icon: 'MessageSquareHeart', badgeKey: 'pendingFeedbacks', live: true },
     ],
   },
   {
