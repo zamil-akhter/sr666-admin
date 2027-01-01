@@ -394,7 +394,15 @@ export function UsersPage() {
                   </button>
                 </div>
 
-                {userSessions.map((session) => (
+                {[...userSessions]
+                  .sort((a, b) => {
+                    // Always place active sessions above inactive/revoked sessions.
+                    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1
+                    const aTime = new Date(a.isActive ? a.lastActiveAt : (a.revokedAt ?? a.lastActiveAt)).getTime()
+                    const bTime = new Date(b.isActive ? b.lastActiveAt : (b.revokedAt ?? b.lastActiveAt)).getTime()
+                    return bTime - aTime
+                  })
+                  .map((session) => (
                   <div key={session.id} className="info-item stack-sm">
                     <div className="row-between">
                       <div className="row-flex">
