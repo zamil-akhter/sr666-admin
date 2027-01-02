@@ -2,6 +2,7 @@ export const ROUTES = {
   LOGIN: '/login',
   DASHBOARD: '/dashboard',
   USERS: '/users',
+  USER_ANALYTICS: '/user-analytics',
   // CMS & Support
   BANNERS: '/banners',
   MESSAGES: '/messages',
@@ -49,6 +50,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
     items: [
       { label: 'Dashboard', path: ROUTES.DASHBOARD, icon: 'LayoutDashboard' },
       { label: 'Users', path: ROUTES.USERS, icon: 'Users', live: true },
+      { label: 'User Analytics', path: ROUTES.USER_ANALYTICS, icon: 'BarChart3' },
     ],
   },
   {

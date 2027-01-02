@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
+  BarChart3,
   CircleHelp,
   ClipboardList,
   Dices,
@@ -41,6 +42,7 @@ import './AppShell.css'
 
 const ICON_MAP: Record<string, ComponentType<{ size?: number }>> = {
   LayoutDashboard,
+  BarChart3,
   Users,
   ArrowDownToLine,
   ArrowUpFromLine,
